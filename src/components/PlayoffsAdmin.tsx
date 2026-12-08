@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Player, Week, Fixture, PlayoffSettings, PlayoffMatchRow, Bracket } from '@/types';
 import { supabase } from '@/lib/supabase';
-import { calculateStandings } from '@/lib/utils';
+import { calculateStandings, isFinalsNight } from '@/lib/utils';
 import { resolveBracket, BRACKET_DEFS, BRACKET_META, ResolvedMatch } from '@/lib/playoffs';
 
 interface PlayoffsAdminProps {
@@ -93,53 +93,16 @@ export default function PlayoffsAdmin({ initialPlayers, initialWeeks, initialFix
     setDrafts((prev) => ({ ...prev, [key]: { ...prev[key], [field]: value } }));
   };
 
-  // ---- Week 10 generator ---------------------------------------------------
-  const generateWeek10 = async () => {
-    if (standings.length < 2) {
-      alert('Not enough players in the standings to generate fixtures.');
-      return;
-    }
+  // ---- Finals Night (Week 10) ---------------------------------------------
+  // Weeks 1–9 are league fixtures; Week 10 is an empty stage where the
+  // Championship and Shield play-offs are played (scored via the brackets below).
+  const finalsWeek = weeks.find(isFinalsNight);
+  const createFinalsNight = async () => {
     setBusy(true);
-    try {
-      let week = weeks.find((w) => w.name.trim().toLowerCase() === 'week 10');
-      if (!week) {
-        const order = weeks.reduce((m, w) => Math.max(m, w.sequence_order), 0) + 1;
-        const { data, error } = await supabase
-          .from('weeks')
-          .insert([{ name: 'Week 10', sequence_order: order }])
-          .select()
-          .single();
-        if (error) { alert(error.message); setBusy(false); return; }
-        week = data as Week;
-      }
-
-      const { data: existing } = await supabase.from('fixtures').select('id').eq('week_id', week.id);
-      if (existing && existing.length) {
-        if (!confirm(`Week 10 already has ${existing.length} fixture(s). Replace them with freshly seeded pairings (1v2, 3v4 …)?`)) {
-          setBusy(false);
-          return;
-        }
-        await supabase.from('fixtures').delete().eq('week_id', week.id);
-      }
-
-      const inserts = [];
-      for (let i = 0; i + 1 < standings.length; i += 2) {
-        inserts.push({
-          week_id: week.id,
-          player_1_id: standings[i].playerId,
-          player_2_id: standings[i + 1].playerId,
-          completed: false,
-          best_of: defaultBestOf,
-        });
-      }
-      const { error } = await supabase.from('fixtures').insert(inserts);
-      if (error) { alert(error.message); setBusy(false); return; }
-      alert(`Generated ${inserts.length} Week 10 fixtures from the standings. Reloading…`);
-      window.location.reload();
-    } catch (e) {
-      alert('Something went wrong generating Week 10. Have you run the playoffs SQL migration?');
-      setBusy(false);
-    }
+    const order = weeks.reduce((m, w) => Math.max(m, w.sequence_order), 0) + 1;
+    const { error } = await supabase.from('weeks').insert([{ name: 'Week 10 — Finals Night', sequence_order: order }]);
+    if (error) { alert(error.message); setBusy(false); return; }
+    window.location.reload();
   };
 
   // ---- lock / unlock / settings -------------------------------------------
@@ -436,21 +399,25 @@ export default function PlayoffsAdmin({ initialPlayers, initialWeeks, initialFix
     <div className="space-y-6 pt-2">
       <div className="flex items-center gap-2">
         <span className="w-2 h-6 bg-amber-500 rounded-sm inline-block" />
-        <h2 className="text-xl font-black tracking-tight text-white">Play-offs & Week 10</h2>
+        <h2 className="text-xl font-black tracking-tight text-white">Play-offs & Finals Night</h2>
       </div>
 
-      {/* Week 10 + seed control */}
+      {/* Finals Night + seed control */}
       <div className="grid gap-6 md:grid-cols-2">
         <div className="bg-charcoal-900 border border-emerald-950 p-5 rounded-xl space-y-3">
-          <h3 className="text-base font-bold text-white">Week 10 Fixtures</h3>
+          <h3 className="text-base font-bold text-white">Finals Night (Week 10)</h3>
           <p className="text-xs text-gray-400 leading-relaxed">
-            Generates the Week 10 round straight from the current standings — 1v2, 3v4, 5v6 … down the table.
-            Creates a “Week 10” stage if it doesn’t exist. Pairings stay fully editable afterwards in Fixtures Management.
+            Weeks 1–9 are league fixtures. Week 10 is Finals Night: lock the seeds once Week 9 is complete, then
+            score the Championship and Shield matches in the brackets below.
           </p>
-          <button onClick={generateWeek10} disabled={busy}
-            className="w-full bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white font-bold text-sm py-2.5 rounded-lg transition-colors">
-            Generate Week 10 from standings
-          </button>
+          {finalsWeek ? (
+            <p className="text-sm font-bold text-emerald-400">✓ “{finalsWeek.name}” is set up.</p>
+          ) : (
+            <button onClick={createFinalsNight} disabled={busy}
+              className="w-full bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white font-bold text-sm py-2.5 rounded-lg transition-colors">
+              Add Finals Night week
+            </button>
+          )}
         </div>
 
         <div className="bg-charcoal-900 border border-emerald-950 p-5 rounded-xl space-y-3">
@@ -462,7 +429,7 @@ export default function PlayoffsAdmin({ initialPlayers, initialWeeks, initialFix
             </span>
           </div>
           <p className="text-xs text-gray-400 leading-relaxed">
-            Before locking, brackets preview live from the table. After Week 10, lock to freeze the final seeds.
+            Before locking, brackets preview live from the table. After Week 9, lock to freeze the final seeds.
           </p>
           {!locked ? (
             <button onClick={lockPlayoffs} disabled={busy}

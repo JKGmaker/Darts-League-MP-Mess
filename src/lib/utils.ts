@@ -1,4 +1,4 @@
-import { Fixture, Player, StandingsRow } from '@/types';
+import { Fixture, Player, StandingsRow, Week } from '@/types';
 
 /**
  * Calculates league standings from players and completed fixtures.
@@ -93,3 +93,25 @@ export function calculateStandings(players: Player[], fixtures: Fixture[]): Stan
 
   return standings.map((row, idx) => ({ ...row, position: idx + 1 }));
 }
+
+/**
+ * Last `n` completed league results per player, oldest → newest, ordered by
+ * week sequence. Used for the W/L form dots on the league table.
+ */
+export function recentForm(weeks: Week[], fixtures: Fixture[], n = 5): Record<string, ('W' | 'L')[]> {
+  const order = new Map(weeks.map((w) => [w.id, w.sequence_order]));
+  const done = fixtures
+    .filter((f) => f.completed && f.player_1_score !== f.player_2_score)
+    .sort((a, b) => (order.get(a.week_id) ?? 0) - (order.get(b.week_id) ?? 0));
+  const form: Record<string, ('W' | 'L')[]> = {};
+  for (const f of done) {
+    const p1Won = f.player_1_score > f.player_2_score;
+    (form[f.player_1_id] ||= []).push(p1Won ? 'W' : 'L');
+    (form[f.player_2_id] ||= []).push(p1Won ? 'L' : 'W');
+  }
+  for (const id in form) form[id] = form[id].slice(-n);
+  return form;
+}
+
+/** Week 10 "Finals Night" stage — hosts the Championship & Shield play-offs, not league fixtures. */
+export const isFinalsNight = (w: Week) => /final/i.test(w.name);

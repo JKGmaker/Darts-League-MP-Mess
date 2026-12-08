@@ -32,6 +32,15 @@ h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
 }
 
+/* Subtle dartboard texture: 20 alternating segments + scoring rings, faded at the edges */
+.dartboard-bg {
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 9%, rgba(212, 32, 43, 0.10) 9% 10.5%, transparent 10.5% 54%, rgba(15, 122, 61, 0.12) 54% 56%, transparent 56% 85%, rgba(212, 32, 43, 0.10) 85% 87%, transparent 87%),
+    repeating-conic-gradient(from -9deg, rgba(255, 255, 255, 0.035) 0 18deg, transparent 18deg 36deg);
+  -webkit-mask-image: radial-gradient(circle, #000 35%, transparent 72%);
+  mask-image: radial-gradient(circle, #000 35%, transparent 72%);
+}
+
 /* Hide scrollbar but keep functionality */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -51,28 +60,4 @@ h1, h2, h3, h4, h5, h6 {
 .thin-scrollbar::-webkit-scrollbar-thumb {
   background: #065f46;
   border-radius: 2px;
-}
-
-/* Darts public experience refinements */
-::selection {
-  background: rgba(52, 211, 153, .28);
-  color: #fff;
-}
-
-button, a {
-  -webkit-tap-highlight-color: transparent;
-}
-
-:focus-visible {
-  outline: 2px solid #6ee7b7;
-  outline-offset: 3px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    scroll-behavior: auto !important;
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
-  }
 }

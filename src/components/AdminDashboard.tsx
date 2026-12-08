@@ -38,8 +38,10 @@ export default function AdminDashboard({ initialPlayers, initialWeeks, initialFi
   const [editWeekId, setEditWeekId] = useState('');
 
   const [genPlayerIds, setGenPlayerIds] = useState<string[]>([]);
-  const [genGamesPerPlayer, setGenGamesPerPlayer] = useState('1');
+  // Season format: 9 weeks of random league fixtures, then Week 10 Finals Night (play-offs).
+  const [genGamesPerPlayer, setGenGamesPerPlayer] = useState('9');
   const [genWeekLabel, setGenWeekLabel] = useState('Week');
+  const [genAddFinals, setGenAddFinals] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
 
   const handleSignOut = async () => {
@@ -104,6 +106,20 @@ export default function AdminDashboard({ initialPlayers, initialWeeks, initialFi
     else { setWeeks((prev) => [...prev, data]); setNewWeekName(''); }
   };
 
+  // Wipes the current season (weeks, fixtures/results, play-off scores) but keeps the player list.
+  const startNewSeason = async () => {
+    if (!confirm('Start a new season? This permanently deletes ALL weeks, fixtures, results and play-off scores. Players are kept. This cannot be undone.')) return;
+    if (prompt('Type NEW SEASON to confirm') !== 'NEW SEASON') { alert('Cancelled — nothing was deleted.'); return; }
+    const all = '00000000-0000-0000-0000-000000000000'; // Supabase deletes need a filter; no row has this id
+    const { error: weeksError } = await supabase.from('weeks').delete().neq('id', all); // fixtures cascade
+    if (weeksError) { alert(`Could not clear weeks: ${weeksError.message}`); return; }
+    const { error: poError } = await supabase.from('playoff_matches').delete().neq('id', all);
+    if (poError) { alert(`Weeks cleared, but play-off scores could not be: ${poError.message}`); return; }
+    await supabase.from('playoff_settings').update({ playoffs_locked: false, seed_snapshot: null }).eq('id', 1);
+    alert('New season ready. Now generate the fixtures.');
+    window.location.reload();
+  };
+
   const toggleGenPlayer = (playerId: string) => {
     setGenPlayerIds((prev) =>
       prev.includes(playerId) ? prev.filter((id) => id !== playerId) : [...prev, playerId]
@@ -128,13 +144,21 @@ export default function AdminDashboard({ initialPlayers, initialWeeks, initialFi
         alert('Could not generate fixtures with those settings.');
         return;
       }
+      if (rounds.length < gpp && !confirm(
+        `With ${genPlayerIds.length} players only ${rounds.length} weeks are possible without repeat match-ups. Continue with ${rounds.length} weeks?`
+      )) {
+        return;
+      }
 
       let nextSequence = weeks.length > 0 ? Math.max(...weeks.map((w) => w.sequence_order)) + 1 : 1;
       const newWeeks: Week[] = [];
       const newFixtures: Fixture[] = [];
+      let failed = false;
+      // Labels restart at Week 1 for each generated season; sequence_order keeps counting so older weeks stay first.
+      let weekNumber = 1;
 
       for (const round of rounds) {
-        const label = `${genWeekLabel.trim() || 'Week'} ${nextSequence}`;
+        const label = `${genWeekLabel.trim() || 'Week'} ${weekNumber}`;
         const { data: weekData, error: weekError } = await supabase
           .from('weeks')
           .insert([{ name: label, sequence_order: nextSequence }])
@@ -142,10 +166,12 @@ export default function AdminDashboard({ initialPlayers, initialWeeks, initialFi
           .single();
         if (weekError || !weekData) {
           alert(weekError?.message || 'Failed to create week.');
+          failed = true;
           break;
         }
         newWeeks.push(weekData);
         nextSequence += 1;
+        weekNumber += 1;
 
         if (round.pairs.length === 0) continue;
 
@@ -162,9 +188,21 @@ export default function AdminDashboard({ initialPlayers, initialWeeks, initialFi
           .select();
         if (fixtureError) {
           alert(fixtureError.message);
+          failed = true;
           break;
         }
         if (fixtureData) newFixtures.push(...fixtureData);
+      }
+
+      // Finals Night: an empty stage — Championship & Shield are played via the play-off brackets.
+      if (!failed && genAddFinals) {
+        const { data: finalsWeek, error: finalsError } = await supabase
+          .from('weeks')
+          .insert([{ name: `${genWeekLabel.trim() || 'Week'} ${weekNumber} — Finals Night`, sequence_order: nextSequence }])
+          .select()
+          .single();
+        if (finalsError || !finalsWeek) alert(finalsError?.message || 'Failed to create Finals Night week.');
+        else newWeeks.push(finalsWeek);
       }
 
       setWeeks((prev) => [...prev, ...newWeeks]);
@@ -338,17 +376,23 @@ export default function AdminDashboard({ initialPlayers, initialWeeks, initialFi
               ))}
             </ul>
           )}
+          {weeks.length > 0 && (
+            <button onClick={startNewSeason}
+              className="w-full border border-red-800/60 bg-red-950/40 hover:bg-red-900/50 text-red-300 font-bold text-sm px-4 py-2.5 rounded-lg transition-colors">
+              Start New Season (clear weeks &amp; results)
+            </button>
+          )}
         </div>
       </div>
 
       {/* Auto-Generate Fixtures */}
       <div className="bg-charcoal-900 border border-amber-900/40 p-5 rounded-xl space-y-4">
         <div>
-          <h2 className="text-lg font-bold text-white border-b border-charcoal-800 pb-2">Auto-Generate Fixtures</h2>
+          <h2 className="text-lg font-bold text-white border-b border-charcoal-800 pb-2">Set Up Season Fixtures</h2>
           <p className="text-xs text-gray-500 mt-2">
-            Pick your players and how many games each should get, and this creates that many new
-            weeks with random pairings — nobody plays the same opponent twice. Existing weeks and
-            results are never touched.
+            Standard season: 9 weeks of randomly drawn league fixtures (nobody plays the same opponent
+            twice), then Week 10 is Finals Night for the Championship and Shield play-offs. Pick your
+            players and press Generate. Existing weeks and results are never touched.
           </p>
         </div>
 
@@ -397,6 +441,10 @@ export default function AdminDashboard({ initialPlayers, initialWeeks, initialFi
             </button>
           </div>
         </div>
+        <label className="flex items-center gap-2 text-sm text-gray-300 select-none cursor-pointer">
+          <input type="checkbox" checked={genAddFinals} onChange={(e) => setGenAddFinals(e.target.checked)} className="accent-amber-600 w-4 h-4" />
+          Add a Finals Night week after the league weeks (Championship &amp; Shield play-offs)
+        </label>
       </div>
 
       {/* Create Fixture */}

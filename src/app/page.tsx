@@ -11,8 +11,9 @@ export default function LandingPage() {
       <header className="relative min-h-[45vh] flex items-end overflow-hidden">
         <div className="absolute inset-0 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: "url('/hero.jpg')" }} />
         <div className="absolute inset-0 bg-gradient-to-t from-charcoal-950 via-charcoal-950/70 to-transparent" />
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[640px] aspect-square dartboard-bg" />
         <div className="relative z-10 w-full max-w-4xl mx-auto px-6 pb-10 pt-24 text-center">
-          <h1 className="text-5xl sm:text-7xl font-black text-white tracking-tight leading-none drop-shadow-lg">MP Mess</h1>
+          <h1 className="section-title text-5xl sm:text-7xl font-bold text-white leading-none drop-shadow-lg">MP Mess</h1>
           <p className="mt-3 text-sm sm:text-base font-semibold text-gray-300 tracking-wide">Pick your game</p>
         </div>
       </header>
@@ -21,12 +22,12 @@ export default function LandingPage() {
         <div className="grid gap-5 sm:grid-cols-3">
           <Link
             href="/darts"
-            className="group relative flex flex-col items-center justify-center gap-3 px-6 py-12 rounded-3xl bg-gradient-to-br from-amber-600 to-amber-800 hover:from-amber-500 hover:to-amber-700 text-white shadow-xl shadow-amber-950/40 transition-all duration-200 hover:scale-[1.02] active:scale-100"
+            className="group relative flex flex-col items-center justify-center gap-3 px-6 py-12 rounded-3xl bg-gradient-to-br from-oche-600 to-oche-900 hover:from-oche-500 hover:to-oche-700 text-white shadow-xl shadow-oche-900/40 ring-1 ring-gold-500/30 transition-all duration-200 hover:scale-[1.02] active:scale-100"
           >
             <span className="text-6xl group-hover:scale-110 transition-transform">🎯</span>
             <div className="text-center">
               <p className="text-2xl font-black tracking-wide leading-none">MP Mess Darts</p>
-              <p className="text-xs font-semibold text-amber-100/90 mt-2">League table · Fixtures · Play-offs</p>
+              <p className="text-xs font-semibold text-gold-300 mt-2">League table · Fixtures · Play-offs</p>
             </div>
           </Link>
 
@@ -54,7 +55,7 @@ export default function LandingPage() {
         </div>
       </main>
 
-      <footer className="border-t border-emerald-900/20 py-6 text-center text-xs text-gray-600">
+      <footer className="border-t border-white/10 py-6 text-center text-xs text-gray-600">
         <p>MP Mess &copy; {new Date().getFullYear()}. All rights reserved.</p>
       </footer>
     </div>
