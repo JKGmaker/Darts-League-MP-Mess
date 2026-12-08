@@ -29,13 +29,13 @@ export function FormPill({ result }: { result: 'W' | 'L' }) {
   );
 }
 
-function ZoneRow({ zone }: { zone: 'championship' | 'shield' }) {
+function ZoneRow({ zone, shieldEnd }: { zone: 'championship' | 'shield'; shieldEnd: number }) {
   const c = zone === 'championship';
   return (
     <tr>
       <td colSpan={9} className="px-4 py-2 bg-ink text-xs font-bold uppercase tracking-[0.06em] text-muted">
         <span className={`inline-block w-2.5 h-2.5 rounded-sm mr-2 align-middle ${c ? 'bg-orange-400' : 'bg-pitch-600'}`} aria-hidden="true" />
-        {c ? 'Championship places · 1–8' : `Shield places · 9–${SHIELD_CUTOFF}`}
+        {c ? 'Championship places · 1–8' : `Shield places · 9–${shieldEnd}`}
       </td>
     </tr>
   );
@@ -46,6 +46,8 @@ const TD = 'py-3 px-2 text-center tabular-nums';
 
 export default function LeagueTable({ standings, form = {} }: LeagueTableProps) {
   const showZones = standings.length > CHAMPIONSHIP_CUTOFF;
+  // Label the Shield range by who is actually in the table (e.g. 9–15 with 15 players).
+  const shieldEnd = Math.min(SHIELD_CUTOFF, standings.length);
 
   return (
     <div className="rounded-2xl border border-ink-line bg-ink-panel overflow-hidden">
@@ -57,7 +59,7 @@ export default function LeagueTable({ standings, form = {} }: LeagueTableProps) 
         {showZones && (
           <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-muted" aria-label="Legend">
             <li className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-orange-400" aria-hidden="true" /> Championship (1–8)</li>
-            <li className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-pitch-600" aria-hidden="true" /> Shield (9–{SHIELD_CUTOFF})</li>
+            <li className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-pitch-600" aria-hidden="true" /> Shield (9–{shieldEnd})</li>
           </ul>
         )}
       </div>
@@ -92,8 +94,8 @@ export default function LeagueTable({ standings, form = {} }: LeagueTableProps) 
                 const cellBg = first ? 'bg-[#2A2A24]' : 'bg-ink-panel group-hover:bg-ink-raised';
                 return (
                   <React.Fragment key={row.playerId}>
-                    {showZones && index === 0 && <ZoneRow zone="championship" />}
-                    {showZones && index === CHAMPIONSHIP_CUTOFF && <ZoneRow zone="shield" />}
+                    {showZones && index === 0 && <ZoneRow zone="championship" shieldEnd={shieldEnd} />}
+                    {showZones && index === CHAMPIONSHIP_CUTOFF && <ZoneRow zone="shield" shieldEnd={shieldEnd} />}
                     <tr className={`group border-t border-ink-line transition-colors ${first ? 'bg-[#2A2A24]' : 'hover:bg-ink-raised'}`}>
                       <td className={`${TD} sticky left-0 z-10 w-14 ${cellBg} relative`}>
                         {showZones && zone && (

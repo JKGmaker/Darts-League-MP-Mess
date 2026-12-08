@@ -114,11 +114,13 @@ export default async function DartsHomePage() {
             style={bannerMask}
           />
           <div className="text-center lg:text-left">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-400">
+          <p className="text-xs font-bold uppercase tracking-[0.3em] text-orange-400">
             {currentWeek ? (isFinalsNight(currentWeek) ? 'Finals Night' : `Now playing · ${currentWeek.name}`) : 'Official league'}
           </p>
-          <h1 className="mt-3 text-5xl sm:text-7xl text-snow leading-[0.95]">
-            <span className="text-pitch-400">MP</span> Mess <span className="text-orange-400">Darts</span>
+          {/* Same lockup as the nav Logo, scaled up: MP MESS over a letter-spaced DARTS. */}
+          <h1 className="mt-3 text-5xl sm:text-7xl font-extrabold tracking-tight text-snow leading-none">
+            <span className="block"><span className="text-pitch-400">MP</span> MESS</span>
+            <span className="block mt-2 text-[0.667em] font-bold tracking-[0.3em] mr-[-0.3em] text-orange-400">DARTS</span>
           </h1>
           <p className="hidden sm:block mt-4 max-w-md mx-auto lg:mx-0 text-lg text-muted">
             Standings, fixtures and results. Nine weeks of league darts, then Finals Night.
