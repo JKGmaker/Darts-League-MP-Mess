@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Player, Week, Fixture, PlayoffSettings, PlayoffMatchRow, Bracket } from '@/types';
 import { supabase } from '@/lib/supabase';
 import { calculateStandings, isFinalsNight } from '@/lib/utils';
-import { resolveBracket, BRACKET_DEFS, BRACKET_META, ResolvedMatch } from '@/lib/playoffs';
+import { resolveBracket, buildSeeds, seedRangeLabel, BRACKET_DEFS, BRACKET_META, ResolvedMatch } from '@/lib/playoffs';
 
 interface PlayoffsAdminProps {
   initialPlayers: Player[];
@@ -373,7 +373,7 @@ export default function PlayoffsAdmin({ initialPlayers, initialWeeks, initialFix
         <div className="flex items-center justify-between border-b border-charcoal-800 pb-2">
           <div>
             <h3 className="text-lg font-bold text-white">{bracket === 'championship' ? '🏆' : '🛡️'} {meta.title}</h3>
-            <p className="text-xs text-gray-500">{meta.seedRange}</p>
+            <p className="text-xs text-gray-500">{seedRangeLabel(bracket, buildSeeds(players, fixtures, settings).length)}</p>
           </div>
           <button onClick={() => resetBracket(bracket)}
             className="text-xs font-bold text-rose-400 hover:text-rose-300 px-3 py-1.5 rounded bg-rose-900/30 hover:bg-rose-900/50 transition-colors">

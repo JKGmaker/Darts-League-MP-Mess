@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { Player, Fixture, PlayoffSettings, PlayoffMatchRow, Bracket } from '@/types';
-import { resolveBracket, bracketChampion, BRACKET_META } from '@/lib/playoffs';
+import { resolveBracket, bracketChampion, buildSeeds, seedRangeLabel, BRACKET_META } from '@/lib/playoffs';
 import BracketView from '@/components/BracketView';
 import DartsNav from '@/components/DartsNav';
 import DartsFooter from '@/components/DartsFooter';
@@ -36,6 +36,7 @@ export default async function PlayoffPage({ params }: { params: { bracket: strin
   const resolved = resolveBracket(bracket, players, fixtures, settings, matches);
   const champion = bracketChampion(resolved);
   const meta = BRACKET_META[bracket];
+  const seedRange = seedRangeLabel(bracket, buildSeeds(players, fixtures, settings).length);
   const locked = !!settings?.playoffs_locked;
   const isChampionship = bracket === 'championship';
 
@@ -57,7 +58,7 @@ export default async function PlayoffPage({ params }: { params: { bracket: strin
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Finals Night · Week 10</p>
               <h1 className="text-4xl sm:text-6xl font-bold text-snow leading-none">{meta.title}</h1>
               <p className={`mt-1 text-sm font-bold ${isChampionship ? 'text-orange-400' : 'text-pitch-400'}`}>
-                Play-offs · {meta.seedRange}
+                Play-offs · {seedRange}
               </p>
             </div>
           </div>
@@ -72,7 +73,9 @@ export default async function PlayoffPage({ params }: { params: { bracket: strin
           </div>
         )}
 
-        <p className="text-sm text-muted leading-relaxed">{meta.note}</p>
+        <p className="text-sm text-muted leading-relaxed">{meta.note}
+          {seedRange !== meta.seedRange && ' Seeds missing this season count as byes, so the players drawn against them go straight through.'}
+        </p>
 
         <BracketView bracket={bracket} matches={resolved} locked={locked} />
 

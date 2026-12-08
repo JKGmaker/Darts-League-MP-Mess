@@ -149,12 +149,14 @@ export function resolveBracket(
       return { player: null, label: 'Bye', isBye: true };
     }
     if (source.kind === 'seed') {
+      // Fewer players than the bracket allows for (e.g. 15 instead of 17): the missing seed is a bye.
+      if (source.seed > seeds.length) return { player: null, label: 'Bye', isBye: true };
       const p = seeds[source.seed - 1] || null;
       return { player: p, label: p?.name || `${ordinal(source.seed)} seed`, seed: source.seed, isBye: false };
     }
     // winner of another match
     const feeder = resolveMatch(source.from);
-    if (feeder.excluded) {
+    if (feeder.excluded || (feeder.slot1.isBye && feeder.slot2.isBye)) {
       // The feeder match has been removed from the bracket (e.g. not enough
       // players this season) — nothing flows forward from it automatically.
       // An admin can still manually override this slot to whoever should be
@@ -197,6 +199,9 @@ export function resolveBracket(
     let winner: Player | null = null;
     if (row?.override_winner_id) {
       winner = byId.get(row.override_winner_id) || null;
+    } else if (slot1.isBye !== slot2.isBye) {
+      // Walkover: whoever faces a bye goes straight through.
+      winner = slot1.isBye ? slot2.player : slot1.player;
     } else if (row?.completed && slot1.player && slot2.player && row.player_1_score !== row.player_2_score) {
       winner = row.player_1_score > row.player_2_score ? slot1.player : slot2.player;
     }
@@ -207,6 +212,14 @@ export function resolveBracket(
   }
 
   return defs.map((d) => resolveMatch(d.code));
+}
+
+/** Seed range actually in play, e.g. 'Seeds 9–15' when only 15 players are in the league. */
+export function seedRangeLabel(bracket: Bracket, seedCount: number): string {
+  const seeds = BRACKET_DEFS[bracket].flatMap((d) => [d.source1, d.source2]).flatMap((s) => (s.kind === 'seed' ? [s.seed] : []));
+  const lo = Math.min(...seeds);
+  const hi = Math.min(Math.max(...seeds), seedCount);
+  return hi > lo ? `Seeds ${lo}–${hi}` : BRACKET_META[bracket].seedRange;
 }
 
 /** Champion / Shield winner (winner of the Final), or null if not decided. */

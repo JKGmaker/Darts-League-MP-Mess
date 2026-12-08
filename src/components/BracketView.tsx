@@ -62,7 +62,8 @@ function MatchCard({ match, isFinal }: { match: ResolvedMatch; isFinal: boolean 
 }
 
 export default function BracketView({ matches, locked }: BracketViewProps) {
-  const visibleMatches = matches.filter((m) => !m.excluded);
+  // Walkovers (one side is a bye) are hidden; the player who faced the bye shows up in the next round.
+  const visibleMatches = matches.filter((m) => !m.excluded && !m.slot1.isBye && !m.slot2.isBye);
   const rounds = Array.from(new Set(visibleMatches.map((m) => m.def.round))).sort((a, b) => a - b);
   const lastRound = rounds[rounds.length - 1];
 
