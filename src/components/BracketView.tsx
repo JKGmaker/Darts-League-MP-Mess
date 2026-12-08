@@ -12,27 +12,27 @@ function SlotRow({ slot, isWinner, isLoser, score, showScore, isFinal }: { slot:
   const known = !!slot.player;
   return (
     <div
-      className={`flex items-center justify-between gap-2 pl-2 pr-1 min-h-[40px] ${
-        isWinner ? 'bg-gold-500/15' : 'bg-charcoal-950'
+      className={`flex items-center justify-between gap-2 pl-3 pr-1.5 min-h-[46px] ${
+        isWinner ? 'bg-gold-400/10' : 'bg-ink'
       } ${isLoser ? 'opacity-50' : ''}`}
     >
       <div className="flex items-center gap-2 min-w-0">
         {slot.seed && (
-          <span className="shrink-0 inline-flex items-center justify-center w-6 h-6 rounded text-[10px] font-black bg-charcoal-800 text-gray-300">
+          <span className="shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-md text-[11px] font-bold bg-ink-raised text-muted">
             {slot.seed}
           </span>
         )}
-        <span className={`truncate text-sm font-semibold ${isWinner ? 'text-gold-300' : known ? 'text-gray-100' : 'text-gray-500 italic'}`}>
+        <span className={`truncate text-sm font-semibold ${isWinner ? 'text-gold-400' : known ? 'text-snow' : 'text-muted italic'}`}>
           {slot.label}
         </span>
         {isWinner && (
-          <span className="shrink-0 text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-board-600 text-white">
+          <span className="shrink-0 text-[10px] font-extrabold uppercase tracking-[0.06em] px-1.5 py-0.5 rounded bg-pitch-600 text-snow">
             {isFinal ? 'Winner' : 'Through'}
           </span>
         )}
       </div>
       {showScore && (
-        <span className={`shrink-0 w-8 h-8 rounded flex items-center justify-center font-black tabular-nums ${isWinner ? 'bg-gold-500 text-charcoal-950' : 'bg-charcoal-800 text-gray-400'}`}>
+        <span className={`shrink-0 w-8 h-8 rounded flex items-center justify-center font-extrabold tabular-nums ${isWinner ? 'bg-gold-400 text-[#15191F]' : 'bg-ink-raised text-muted'}`}>
           {score}
         </span>
       )}
@@ -46,14 +46,14 @@ function MatchCard({ match, isFinal }: { match: ResolvedMatch; isFinal: boolean 
   const w2 = !!winner && slot2.player?.id === winner.id;
 
   return (
-    <div className={`w-full lg:w-64 rounded-xl overflow-hidden border ${isFinal ? 'border-gold-500/60 shadow-lg shadow-gold-500/10' : completed ? 'border-white/15' : 'border-white/10'}`}>
-      <div className={`flex items-center justify-between px-2.5 py-1.5 ${isFinal ? 'bg-gold-500/20' : 'bg-charcoal-900'}`}>
-        <span className={`text-[10px] font-black uppercase tracking-widest ${isFinal ? 'text-gold-300' : 'text-gray-400'}`}>{match.def.label}</span>
-        <span className="text-[10px] font-semibold text-gray-500">
-          Bo{bestOf} · {completed ? <span className="text-gray-300">Final score</span> : <span className="text-board-400">Upcoming</span>}
+    <div className={`w-full lg:w-64 rounded-2xl overflow-hidden border ${isFinal ? 'border-gold-400/60 shadow-lg shadow-black/30' : completed ? 'border-ink-line' : 'border-ink-line'}`}>
+      <div className={`flex items-center justify-between px-3 py-2 ${isFinal ? 'bg-gold-400/15' : 'bg-ink-panel'}`}>
+        <span className={`text-[11px] font-bold uppercase tracking-[0.06em] ${isFinal ? 'text-gold-400' : 'text-muted'}`}>{match.def.label}</span>
+        <span className="text-[11px] font-semibold text-muted">
+          Bo{bestOf} · {completed ? <span className="text-muted">Final score</span> : <span className="text-gold-400">Upcoming</span>}
         </span>
       </div>
-      <div className="divide-y divide-white/5">
+      <div className="divide-y divide-ink-line">
         <SlotRow slot={slot1} isWinner={w1} isLoser={!!winner && !w1} score={player1Score} showScore={completed} isFinal={isFinal} />
         <SlotRow slot={slot2} isWinner={w2} isLoser={!!winner && !w2} score={player2Score} showScore={completed} isFinal={isFinal} />
       </div>
@@ -69,7 +69,7 @@ export default function BracketView({ matches, locked }: BracketViewProps) {
   return (
     <div className="space-y-4">
       {!locked && (
-        <div className="rounded-xl border border-gold-600/40 bg-gold-500/5 px-4 py-3 text-sm text-gold-300">
+        <div className="rounded-2xl border border-gold-400/40 bg-gold-400/5 px-4 py-3 text-sm text-gold-400">
           <span className="font-bold">Provisional.</span> Seeds update live with the league table and are locked in
           once Week 9 is complete, ready for Finals Night.
         </div>
@@ -83,7 +83,7 @@ export default function BracketView({ matches, locked }: BracketViewProps) {
           const isFinal = r === lastRound;
           return (
             <div key={r} className="flex flex-col gap-3 lg:min-w-[16rem]">
-              <div className={`section-title text-sm font-bold px-1 pb-1 border-b ${isFinal ? 'text-gold-400 border-gold-500/40' : 'text-oche-400 border-white/10'}`}>
+              <div className={`text-sm font-bold uppercase tracking-[0.06em] px-1 pb-1.5 border-b ${isFinal ? 'text-gold-400 border-gold-400/40' : 'text-muted border-ink-line'}`}>
                 {roundLabel}
               </div>
               <div className="grid sm:grid-cols-2 lg:flex lg:flex-col gap-3 lg:justify-around lg:flex-1">

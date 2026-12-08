@@ -115,3 +115,28 @@ export function recentForm(weeks: Week[], fixtures: Fixture[], n = 5): Record<st
 
 /** Week 10 "Finals Night" stage — hosts the Championship & Shield play-offs, not league fixtures. */
 export const isFinalsNight = (w: Week) => /final/i.test(w.name);
+
+/**
+ * Dashboard highlights, derived only from completed results (never fabricated).
+ * Ties keep league-table order, since `standings` is already ranked.
+ */
+export function leagueHighlights(standings: StandingsRow[], fullForm: Record<string, ('W' | 'L')[]>) {
+  const active = standings.filter((s) => s.played > 0);
+  const best = <T,>(rows: T[], score: (r: T) => number) =>
+    rows.reduce<T | null>((top, r) => (top === null || score(r) > score(top) ? r : top), null);
+  const streak = (id: string) => {
+    const f = fullForm[id] || [];
+    let n = 0;
+    for (let i = f.length - 1; i >= 0 && f[i] === 'W'; i--) n++;
+    return n;
+  };
+  const hot = best(active, (s) => streak(s.playerId));
+  const rate = best(active.filter((s) => s.played >= 3), (s) => s.won / s.played);
+  return {
+    leader: active[0] ?? null,
+    mostLegs: best(active, (s) => s.legsWon),
+    bestWinRate: rate ? { row: rate, pct: Math.round((rate.won / rate.played) * 100) } : null,
+    bestLegDiff: best(active, (s) => s.legDifference),
+    hotStreak: hot && streak(hot.playerId) > 0 ? { row: hot, wins: streak(hot.playerId) } : null,
+  };
+}

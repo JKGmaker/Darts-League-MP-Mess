@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Week, Fixture, Player } from '@/types';
 import { isFinalsNight } from '@/lib/utils';
+import Icon from './Icons';
 
 interface PublicFixturesProps {
   weeks: Week[];
@@ -11,54 +12,51 @@ interface PublicFixturesProps {
   players: Player[];
 }
 
+/** Status chip (spec §4): text label + colour, never colour alone. */
+export function StatusChip({ kind }: { kind: 'win' | 'loss' | 'upcoming' | 'result' | 'walkover' }) {
+  const styles = {
+    win: 'bg-pitch-400/15 text-pitch-400 ring-pitch-400/40',
+    loss: 'bg-loss/15 text-loss ring-loss/40',
+    upcoming: 'bg-gold-400/10 text-gold-400 ring-gold-400/40',
+    result: 'bg-ink-raised text-muted ring-ink-line',
+    walkover: 'bg-ink-raised text-muted ring-ink-line',
+  };
+  const label = { win: 'Win', loss: 'Loss', upcoming: 'Upcoming', result: 'Full time', walkover: 'Walkover' };
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-[0.06em] ring-1 ${styles[kind]}`}>
+      {label[kind]}
+    </span>
+  );
+}
 
-
-export function MatchCard({ fixture: f, p1, p2, weekName }: { fixture: Fixture; p1?: Player; p2?: Player; weekName?: string }) {
+/** One fixture or result, stacked scoreboard-style so long names fit on phones. */
+export function MatchRow({ fixture: f, p1, p2, weekName }: { fixture: Fixture; p1?: Player; p2?: Player; weekName?: string }) {
   const p1Won = f.completed && f.player_1_score > f.player_2_score;
   const p2Won = f.completed && f.player_2_score > f.player_1_score;
-  const nameCls = (won: boolean) =>
-    `text-base font-bold truncate ${!f.completed ? 'text-gray-100' : won ? 'text-white' : 'text-gray-500'}`;
+  const line = (name: string | undefined, score: number, won: boolean) => (
+    <div className="flex items-center justify-between gap-3 min-h-[32px]">
+      <span className={`truncate font-semibold ${!f.completed || won ? 'text-snow' : 'text-muted'}`}>{name || 'Unknown player'}</span>
+      <span className="flex items-center gap-2 shrink-0">
+        {won && <StatusChip kind="win" />}
+        {f.completed && (
+          <span className={`w-8 text-right text-lg font-extrabold tabular-nums ${won ? 'text-snow' : 'text-muted'}`}>{score}</span>
+        )}
+      </span>
+    </div>
+  );
 
   return (
-    <div
-      className={`rounded-xl p-4 flex flex-col gap-3 ${
-        f.completed
-          ? 'bg-charcoal-900 border border-white/10 shadow-md'
-          : 'bg-charcoal-950 border border-dashed border-board-600/50'
-      }`}
-    >
-      <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider">
-        <span className="text-gray-500">
+    <div className={`rounded-2xl border bg-ink-panel px-5 py-4 ${f.completed ? 'border-ink-line' : 'border-dashed border-gold-400/30'}`}>
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <span className="text-xs font-semibold text-muted">
           {weekName}
-          {f.best_of ? <span className="text-gray-600"> · Best of {f.best_of}</span> : null}
+          {f.best_of ? ` · Best of ${f.best_of}` : ''}
         </span>
-        {f.completed ? (
-          <span className="px-2 py-0.5 rounded bg-oche-600 text-white">{f.is_walkover ? 'Walkover' : 'Result'}</span>
-        ) : (
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-board-900 text-board-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-board-400 animate-pulse" /> Upcoming
-          </span>
-        )}
+        <StatusChip kind={!f.completed ? 'upcoming' : f.is_walkover ? 'walkover' : 'result'} />
       </div>
-
-      <div className="flex items-center justify-between gap-2">
-        <p className={`flex-1 min-w-0 ${nameCls(p1Won)}`}>
-          {p1Won && <span className="text-board-400 mr-1">✓</span>}
-          {p1?.name || 'Unknown Player'}
-        </p>
-        {f.completed ? (
-          <span className="shrink-0 flex items-center gap-1 font-black text-lg tabular-nums">
-            <span className={`w-8 h-8 rounded-md flex items-center justify-center ${p1Won ? 'bg-board-600 text-white' : 'bg-charcoal-800 text-gray-400'}`}>{f.player_1_score}</span>
-            <span className={`w-8 h-8 rounded-md flex items-center justify-center ${p2Won ? 'bg-board-600 text-white' : 'bg-charcoal-800 text-gray-400'}`}>{f.player_2_score}</span>
-          </span>
-        ) : (
-          <span className="shrink-0 px-2.5 py-1 rounded-md bg-charcoal-900 border border-white/10 text-xs font-black text-oche-400 tracking-widest">VS</span>
-        )}
-        <p className={`flex-1 min-w-0 text-right ${nameCls(p2Won)}`}>
-          {p2?.name || 'Unknown Player'}
-          {p2Won && <span className="text-board-400 ml-1">✓</span>}
-        </p>
-      </div>
+      {line(p1?.name, f.player_1_score, p1Won)}
+      {!f.completed && <div className="text-xs font-bold text-muted my-0.5">v</div>}
+      {line(p2?.name, f.player_2_score, p2Won)}
     </div>
   );
 }
@@ -75,76 +73,81 @@ export default function PublicFixtures({ weeks, fixtures, players }: PublicFixtu
     .filter((f) => f.week_id === activeWeekId)
     .sort((a, b) => Number(a.completed) - Number(b.completed));
   const playerMap = React.useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
+  // Byes: league players (anyone with a fixture this season) who have no match in the selected week.
+  const inLeague = new Set(fixtures.flatMap((f) => [f.player_1_id, f.player_2_id]));
+  const playingThisWeek = new Set(activeFixtures.flatMap((f) => [f.player_1_id, f.player_2_id]));
+  const byes = players.filter((p) => inLeague.has(p.id) && !playingThisWeek.has(p.id));
 
   // Bring the current week's tab into view on phones.
   const tabsRef = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
-    const strip = tabsRef.current;
-    const active = strip?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (strip && active) strip.scrollLeft = active.offsetLeft - strip.clientWidth / 2 + active.clientWidth / 2;
+    // After layout settles (fonts/grid), centre the active week in the strip.
+    const id = requestAnimationFrame(() => {
+      const strip = tabsRef.current;
+      const active = strip?.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (strip && active) strip.scrollLeft = active.offsetLeft - strip.offsetLeft - strip.clientWidth / 2 + active.clientWidth / 2;
+    });
+    return () => cancelAnimationFrame(id);
   }, []);
 
+  if (sortedWeeks.length === 0) {
+    return <p className="rounded-2xl border border-ink-line bg-ink-panel px-5 py-10 text-center text-muted">No fixtures have been drawn yet.</p>;
+  }
+
   return (
-    <div className="w-full space-y-4">
-      {sortedWeeks.length > 0 && (
-        <div ref={tabsRef} className="sticky top-[52px] z-20 bg-charcoal-950/90 backdrop-blur-md py-2 -mx-4 px-4 overflow-x-auto no-scrollbar flex gap-2">
-          {sortedWeeks.map((w) => {
-            const wf = fixtures.filter((f) => f.week_id === w.id);
-            const done = wf.length > 0 && wf.every((f) => f.completed);
-            const finals = isFinalsNight(w);
-            return (
-              <button
-                key={w.id}
-                onClick={() => setActiveWeekId(w.id)}
-                aria-pressed={activeWeekId === w.id}
-                className={`min-h-[44px] px-4 rounded-lg text-sm font-bold whitespace-nowrap transition-colors ${
-                  activeWeekId === w.id
-                    ? finals
-                      ? 'bg-gold-500 text-charcoal-950'
-                      : 'bg-oche-600 text-white'
-                    : 'bg-charcoal-900 text-gray-400 border border-white/10 hover:text-white'
-                }`}
-              >
-                {finals && '🏆 '}
-                {w.name}
-                {done && <span className="ml-1.5 text-board-400">✓</span>}
-              </button>
-            );
-          })}
-        </div>
-      )}
+    <div className="space-y-4">
+      <div ref={tabsRef} role="group" aria-label="Choose week" className="overflow-x-auto no-scrollbar flex gap-2 pb-1">
+        {sortedWeeks.map((w) => {
+          const wf = fixtures.filter((f) => f.week_id === w.id);
+          const done = wf.length > 0 && wf.every((f) => f.completed);
+          const active = activeWeekId === w.id;
+          return (
+            <button
+              key={w.id}
+              onClick={() => setActiveWeekId(w.id)}
+              aria-pressed={active}
+              className={`min-h-[44px] px-4 rounded-[11px] text-sm font-semibold whitespace-nowrap border transition-colors ${
+                active ? 'bg-gold-400 border-gold-400 text-[#15191F]' : 'bg-ink-panel border-ink-line text-muted hover:text-snow hover:bg-ink-raised'
+              }`}
+            >
+              {w.name}
+              {done && <span className="ml-1.5" aria-label="complete">✓</span>}
+            </button>
+          );
+        })}
+      </div>
 
       {activeWeek && isFinalsNight(activeWeek) && activeFixtures.length === 0 ? (
-        <div className="rounded-2xl border border-gold-500/40 bg-gradient-to-br from-gold-500/10 to-transparent p-5 space-y-4">
+        <div className="rounded-2xl border border-gold-400/40 bg-ink-panel p-5 sm:p-6 space-y-4">
           <div>
-            <p className="section-title text-gold-400 font-bold text-lg">Finals Night</p>
-            <p className="text-sm text-gray-400">The Championship and Shield play-offs are decided on the night.</p>
+            <h3 className="text-lg text-gold-400">Finals Night</h3>
+            <p className="text-sm text-muted mt-1">The Championship and Shield play-offs are decided on the night.</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Link href="/playoffs/championship" className="min-h-[52px] flex items-center justify-between px-4 rounded-xl bg-oche-600 hover:bg-oche-500 text-white font-bold">
-              🏆 Championship bracket <span>→</span>
+            <Link href="/playoffs/championship" className="min-h-[52px] flex items-center gap-3 px-4 rounded-[11px] bg-gold-400 hover:bg-gold-500 text-[#15191F] font-bold">
+              <Icon name="championship" /> Championship bracket <span className="ml-auto" aria-hidden="true">→</span>
             </Link>
-            <Link href="/playoffs/shield" className="min-h-[52px] flex items-center justify-between px-4 rounded-xl bg-board-600 hover:bg-board-500 text-white font-bold">
-              🛡️ Shield bracket <span>→</span>
+            <Link href="/playoffs/shield" className="min-h-[52px] flex items-center gap-3 px-4 rounded-[11px] border border-ink-line bg-ink-raised hover:bg-ink-line text-snow font-bold">
+              <Icon name="shield" /> Shield bracket <span className="ml-auto" aria-hidden="true">→</span>
             </Link>
           </div>
         </div>
+      ) : activeFixtures.length === 0 ? (
+        <p className="rounded-2xl border border-ink-line bg-ink-panel px-5 py-10 text-center text-muted">No fixtures scheduled for this week yet.</p>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {activeFixtures.length === 0 ? (
-            <p className="text-gray-500 py-6 text-center sm:col-span-2">No fixtures scheduled for this week yet.</p>
-          ) : (
-            activeFixtures.map((f) => (
-              <MatchCard
-                key={f.id}
-                fixture={f}
-                p1={playerMap.get(f.player_1_id)}
-                p2={playerMap.get(f.player_2_id)}
-                weekName={activeWeek?.name}
-              />
-            ))
+        <>
+          <div className="grid gap-3 md:grid-cols-2">
+            {activeFixtures.map((f) => (
+              <MatchRow key={f.id} fixture={f} p1={playerMap.get(f.player_1_id)} p2={playerMap.get(f.player_2_id)} weekName={activeWeek?.name} />
+            ))}
+          </div>
+          {byes.length > 0 && (
+            <p className="rounded-2xl border border-ink-line bg-ink-panel px-5 py-3 text-sm text-muted">
+              <span className="font-bold uppercase tracking-[0.06em] text-xs text-gold-400 mr-2">Bye this week</span>
+              {byes.map((p) => p.name).join(', ')}
+            </p>
           )}
-        </div>
+        </>
       )}
     </div>
   );

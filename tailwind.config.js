@@ -13,10 +13,13 @@ module.exports = {
           900: '#1a1a1a',
           950: '#0f0f0f',
         },
-        // Dartboard palette
-        board: { 400: '#22c55e', 500: '#16a34a', 600: '#0f7a3d', 700: '#0b5a2e', 900: '#062b17' },
-        oche: { 400: '#f05252', 500: '#d4202b', 600: '#b3121b', 700: '#8a0e15', 900: '#3d070a' },
-        gold: { 300: '#f7d774', 400: '#eec643', 500: '#d4a017', 600: '#a87d0e' },
+        // MP Mess Darts design tokens (developer-spec.md §2)
+        ink: { DEFAULT: '#11151B', panel: '#1C232D', raised: '#252E3A', line: '#303A46' },
+        gold: { 400: '#F2B93B', 500: '#D99A1E' },
+        pitch: { 400: '#20A675', 600: '#13845B' },
+        snow: '#F5F7FA',
+        muted: '#A7B0BC',
+        loss: '#D85B5B',
       },
       fontFamily: {
         display: ['var(--font-display)', 'sans-serif'],

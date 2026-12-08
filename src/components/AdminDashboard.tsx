@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Player, Week, Fixture } from '@/types';
 import { supabase } from '@/lib/supabase';
-import { generateRoundRobinRounds } from '@/lib/fixtureGenerator';
+import { generateLeagueSchedule, leagueScheduleProblem } from '@/lib/fixtureGenerator';
 
 interface AdminDashboardProps {
   initialPlayers: Player[];
@@ -39,7 +39,9 @@ export default function AdminDashboard({ initialPlayers, initialWeeks, initialFi
 
   const [genPlayerIds, setGenPlayerIds] = useState<string[]>([]);
   // Season format: 9 weeks of random league fixtures, then Week 10 Finals Night (play-offs).
-  const [genGamesPerPlayer, setGenGamesPerPlayer] = useState('9');
+  // e.g. 15 players: 9 weeks, 8 games each -> every player gets exactly one bye.
+  const [genWeeks, setGenWeeks] = useState('9');
+  const [genGamesPerPlayer, setGenGamesPerPlayer] = useState('8');
   const [genWeekLabel, setGenWeekLabel] = useState('Week');
   const [genAddFinals, setGenAddFinals] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -126,27 +128,28 @@ export default function AdminDashboard({ initialPlayers, initialWeeks, initialFi
     );
   };
 
+  const genWeeksNum = parseInt(genWeeks, 10) || 0;
+  const genGamesNum = parseInt(genGamesPerPlayer, 10) || 0;
+  const genProblem = leagueScheduleProblem(genPlayerIds.length, genWeeksNum, genGamesNum);
+  const genByesEach = genWeeksNum - genGamesNum;
+  const genSummary = genProblem
+    ? genProblem
+    : `${genPlayerIds.length} players · ${genWeeksNum} weeks · ${genGamesNum} games each = ${(genPlayerIds.length * genGamesNum) / 2} matches. ` +
+      (genByesEach > 0 ? `Every player gets ${genByesEach} bye${genByesEach > 1 ? 's' : ''}.` : 'No byes.');
+
   const generateFixtures = async () => {
-    const gpp = parseInt(genGamesPerPlayer, 10);
-    if (genPlayerIds.length < 2) {
-      alert('Select at least 2 players to generate fixtures for.');
+    if (genProblem) {
+      alert(genProblem);
       return;
     }
-    if (isNaN(gpp) || gpp < 1) {
-      alert('Enter a valid number of games per player (1 or more).');
-      return;
-    }
+    const finalsLine = genAddFinals ? `\nPlus Week ${genWeeksNum + 1} — Finals Night.` : '';
+    if (!confirm(`Generate the season?\n\n${genSummary}${finalsLine}`)) return;
 
     setIsGenerating(true);
     try {
-      const rounds = generateRoundRobinRounds(genPlayerIds, gpp);
-      if (rounds.length === 0) {
-        alert('Could not generate fixtures with those settings.');
-        return;
-      }
-      if (rounds.length < gpp && !confirm(
-        `With ${genPlayerIds.length} players only ${rounds.length} weeks are possible without repeat match-ups. Continue with ${rounds.length} weeks?`
-      )) {
+      const rounds = generateLeagueSchedule(genPlayerIds, genWeeksNum, genGamesNum);
+      if (!rounds) {
+        alert('Could not find a fair draw with those settings — try again or adjust weeks/games.');
         return;
       }
 
@@ -390,9 +393,10 @@ export default function AdminDashboard({ initialPlayers, initialWeeks, initialFi
         <div>
           <h2 className="text-lg font-bold text-white border-b border-charcoal-800 pb-2">Set Up Season Fixtures</h2>
           <p className="text-xs text-gray-500 mt-2">
-            Standard season: 9 weeks of randomly drawn league fixtures (nobody plays the same opponent
-            twice), then Week 10 is Finals Night for the Championship and Shield play-offs. Pick your
-            players and press Generate. Existing weeks and results are never touched.
+            Standard season: 9 weeks of randomly drawn league fixtures, then Week 10 is Finals Night for the
+            Championship and Shield play-offs. Nobody plays the same opponent twice, everyone gets the same
+            number of games, and any spare slots become byes spread fairly across the weeks (e.g. 15 players:
+            8 games each, one bye each). Existing weeks and results are never touched.
           </p>
         </div>
 
@@ -423,7 +427,12 @@ export default function AdminDashboard({ initialPlayers, initialWeeks, initialFi
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-4">
+          <div>
+            <label className="block text-xs font-bold text-amber-400 uppercase tracking-widest mb-1.5">League Weeks</label>
+            <input type="number" min="1" value={genWeeks} onChange={(e) => setGenWeeks(e.target.value)}
+              className="w-full bg-charcoal-950 border border-amber-900/60 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500" />
+          </div>
           <div>
             <label className="block text-xs font-bold text-amber-400 uppercase tracking-widest mb-1.5">Games per Player</label>
             <input type="number" min="1" value={genGamesPerPlayer} onChange={(e) => setGenGamesPerPlayer(e.target.value)}
@@ -435,12 +444,15 @@ export default function AdminDashboard({ initialPlayers, initialWeeks, initialFi
               className="w-full bg-charcoal-950 border border-amber-900/60 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500" />
           </div>
           <div className="flex items-end">
-            <button onClick={generateFixtures} disabled={isGenerating}
+            <button onClick={generateFixtures} disabled={isGenerating || !!genProblem}
               className="w-full bg-amber-600 hover:bg-amber-500 disabled:bg-amber-900 disabled:text-amber-700 text-white font-bold text-sm px-4 py-2 rounded-lg transition-colors">
               {isGenerating ? 'Generating...' : 'Generate Fixtures'}
             </button>
           </div>
         </div>
+        {genPlayerIds.length > 0 && (
+          <p className={`text-sm font-semibold ${genProblem ? 'text-rose-400' : 'text-emerald-400'}`}>{genSummary}</p>
+        )}
         <label className="flex items-center gap-2 text-sm text-gray-300 select-none cursor-pointer">
           <input type="checkbox" checked={genAddFinals} onChange={(e) => setGenAddFinals(e.target.checked)} className="accent-amber-600 w-4 h-4" />
           Add a Finals Night week after the league weeks (Championship &amp; Shield play-offs)

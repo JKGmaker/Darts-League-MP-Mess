@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -32,13 +32,53 @@ h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
 }
 
+/* ---- MP Mess Darts theme (developer-spec.md) — scoped so Pool/Tournament pages keep their look ---- */
+.theme-darts {
+  --color-bg: #11151B;
+  --color-panel: #1C232D;
+  --color-panel-raised: #252E3A;
+  --color-gold: #F2B93B;
+  --color-gold-hover: #D99A1E;
+  --color-green: #13845B;
+  --color-green-bright: #20A675;
+  --color-text: #F5F7FA;
+  --color-muted: #A7B0BC;
+  --color-loss: #D85B5B;
+  --radius-card: 16px;
+  --radius-control: 11px;
+  --content-max: 1280px;
+  font-family: Inter, Manrope, Arial, sans-serif;
+  color: var(--color-text);
+}
+.theme-darts h1, .theme-darts h2, .theme-darts h3, .theme-darts h4 {
+  font-family: Inter, Manrope, Arial, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.theme-darts :focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+.theme-darts a, .theme-darts button {
+  transition-duration: 180ms;
+}
+
 /* Subtle dartboard texture: 20 alternating segments + scoring rings, faded at the edges */
 .dartboard-bg {
   background:
-    radial-gradient(circle at 50% 50%, transparent 0 9%, rgba(212, 32, 43, 0.10) 9% 10.5%, transparent 10.5% 54%, rgba(15, 122, 61, 0.12) 54% 56%, transparent 56% 85%, rgba(212, 32, 43, 0.10) 85% 87%, transparent 87%),
+    radial-gradient(circle at 50% 50%, transparent 0 9%, rgba(242, 185, 59, 0.10) 9% 10.5%, transparent 10.5% 54%, rgba(19, 132, 91, 0.14) 54% 56%, transparent 56% 85%, rgba(242, 185, 59, 0.10) 85% 87%, transparent 87%),
     repeating-conic-gradient(from -9deg, rgba(255, 255, 255, 0.035) 0 18deg, transparent 18deg 36deg);
   -webkit-mask-image: radial-gradient(circle, #000 35%, transparent 72%);
   mask-image: radial-gradient(circle, #000 35%, transparent 72%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Hide scrollbar but keep functionality */

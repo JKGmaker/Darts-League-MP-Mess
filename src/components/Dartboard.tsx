@@ -12,13 +12,13 @@ function sector(r1: number, r2: number, a1: number, a2: number) {
 export default function Dartboard({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="-125 -125 250 250" className={className} aria-hidden="true">
-      <circle r="124" fill="#111" stroke="#2a2a2a" strokeWidth="2" />
+      <circle r="124" fill="#11151B" stroke="#303A46" strokeWidth="2" />
       {NUMBERS.map((n, i) => {
         const a1 = -99 + i * 18;
         const a2 = a1 + 18;
         const even = i % 2 === 0;
-        const single = even ? '#161616' : '#e8dfc8';
-        const ring = even ? '#d4202b' : '#0f7a3d';
+        const single = even ? '#1C232D' : '#E9E3D2';
+        const ring = even ? '#F2B93B' : '#13845B';
         const mid = ((a1 + 9) * Math.PI) / 180;
         return (
           <g key={n}>
@@ -34,15 +34,15 @@ export default function Dartboard({ className = '' }: { className?: string }) {
               fontWeight="700"
               textAnchor="middle"
               dominantBaseline="central"
-              fontFamily="Oswald, sans-serif"
+              fontFamily="Inter, Arial, sans-serif"
             >
               {n}
             </text>
           </g>
         );
       })}
-      <circle r="9.4" fill="#0f7a3d" />
-      <circle r="3.7" fill="#d4202b" />
+      <circle r="9.4" fill="#13845B" />
+      <circle r="3.7" fill="#F2B93B" />
       <circle r="100" fill="none" stroke="#9ca3af" strokeOpacity="0.4" strokeWidth="0.6" />
     </svg>
   );

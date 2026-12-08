@@ -74,6 +74,99 @@ export function generateRoundRobinRounds(
   return allRounds;
 }
 
+export interface LeagueWeek {
+  pairs: Pairing[];
+  /** Players with no match this week. */
+  byes: string[];
+}
+
+/** Why a weeks/games combination can't be scheduled, or null if it can. */
+export function leagueScheduleProblem(players: number, weeks: number, gamesPerPlayer: number): string | null {
+  if (players < 2) return 'Select at least 2 players.';
+  if (weeks < 1 || gamesPerPlayer < 1) return 'Weeks and games per player must be 1 or more.';
+  if (gamesPerPlayer > weeks) return `Each player can only play once a week, so ${weeks} weeks allows at most ${weeks} games each.`;
+  if (gamesPerPlayer > players - 1) return `With ${players} players each can face at most ${players - 1} different opponents.`;
+  if ((players * gamesPerPlayer) % 2 !== 0)
+    return `${players} players × ${gamesPerPlayer} games is an odd number, so not everyone can get the same number of games. Try ${gamesPerPlayer - 1} games each.`;
+  if (weeks > (players % 2 ? players : players - 1)) return `With ${players} players there are only ${players % 2 ? players : players - 1} distinct rounds — use fewer weeks.`;
+  return null;
+}
+
+/**
+ * League draw for a fixed number of weeks where everyone plays exactly
+ * `gamesPerPlayer` games, nobody meets the same opponent twice and nobody
+ * plays twice in a week. Extra week-slots become byes, spread across weeks
+ * (e.g. 15 players, 9 weeks, 8 games: every player gets exactly one bye).
+ *
+ * How: take `weeks` random rounds of a full round-robin (each a valid week),
+ * then drop matches so every player's surplus reaches zero, preferring weeks
+ * that have lost the fewest matches. Repeats with fresh random draws and
+ * keeps the one whose busiest bye week is smallest, stopping once that hits
+ * the best possible spread. Returns null if the combination is impossible
+ * (see leagueScheduleProblem).
+ */
+export function generateLeagueSchedule(playerIds: string[], weeks: number, gamesPerPlayer: number): LeagueWeek[] | null {
+  if (leagueScheduleProblem(playerIds.length, weeks, gamesPerPlayer)) return null;
+  const n = playerIds.length;
+  const allRounds = generateRoundRobinRounds(playerIds, n);
+  // Fairest possible: byes split evenly; each week's bye count has the same parity as n.
+  const totalByes = n * weeks - n * gamesPerPlayer;
+  let ideal = Math.ceil(totalByes / weeks);
+  if (ideal % 2 !== n % 2) ideal++;
+  let best: LeagueWeek[] | null = null;
+  let bestMax = Infinity;
+
+  for (let attempt = 0; attempt < 400 && bestMax > ideal; attempt++) {
+    const chosen = shuffle(allRounds).slice(0, weeks).map((r) => r.pairs);
+    const surplus = new Map(playerIds.map((id) => [id, -gamesPerPlayer]));
+    chosen.flat().forEach(([a, b]) => {
+      surplus.set(a, surplus.get(a)! + 1);
+      surplus.set(b, surplus.get(b)! + 1);
+    });
+    if (Array.from(surplus.values()).some((v) => v < 0)) continue;
+
+    const edges = chosen.flatMap((pairs, w) => pairs.map((pair, i) => ({ w, key: `${w}:${i}`, pair })));
+    const removed = new Set<string>();
+    const droppedInWeek = new Array(weeks).fill(0);
+    let budget = 20000; // backtracking step cap; a fresh random pick of rounds is cheaper than a deep search
+
+    const solve = (): boolean => {
+      if (--budget < 0) return false;
+      const p = playerIds.find((id) => surplus.get(id)! > 0);
+      if (!p) return true;
+      const options = shuffle(edges.filter((e) => !removed.has(e.key) && e.pair.includes(p)))
+        .filter((e) => surplus.get(e.pair[0] === p ? e.pair[1] : e.pair[0])! > 0)
+        .sort((x, y) => droppedInWeek[x.w] - droppedInWeek[y.w]);
+      for (const e of options) {
+        const q = e.pair[0] === p ? e.pair[1] : e.pair[0];
+        removed.add(e.key);
+        droppedInWeek[e.w]++;
+        surplus.set(p, surplus.get(p)! - 1);
+        surplus.set(q, surplus.get(q)! - 1);
+        if (solve()) return true;
+        removed.delete(e.key);
+        droppedInWeek[e.w]--;
+        surplus.set(p, surplus.get(p)! + 1);
+        surplus.set(q, surplus.get(q)! + 1);
+      }
+      return false;
+    };
+    if (!solve()) continue;
+
+    const schedule = chosen.map((pairs, w) => {
+      const kept = pairs.filter((_, i) => !removed.has(`${w}:${i}`));
+      const playing = new Set(kept.flat());
+      return { pairs: kept, byes: playerIds.filter((id) => !playing.has(id)) };
+    });
+    const maxByes = Math.max(...schedule.map((wk) => wk.byes.length));
+    if (maxByes < bestMax) {
+      best = schedule;
+      bestMax = maxByes;
+    }
+  }
+  return best;
+}
+
 /**
  * Generates a single round of random knockout pairings. If there's an odd
  * number of players, one is chosen at random for a bye (auto-advances,
