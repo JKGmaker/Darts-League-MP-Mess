@@ -34,15 +34,16 @@ async function getData() {
 }
 
 function Card({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <div className={`rounded-2xl border border-ink-line bg-ink-panel p-5 sm:p-6 ${className}`}>{children}</div>;
+  return <div className={`darts-card rounded-2xl border border-ink-line bg-ink-panel p-5 sm:p-6 ${className}`}>{children}</div>;
 }
 
 function StatCard({ label, value, detail }: { label: string; value: string; detail?: string }) {
   return (
-    <Card>
-      <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">{label}</p>
-      <p className="mt-2 text-xl font-extrabold text-snow leading-tight break-words">{value}</p>
-      {detail && <p className="mt-1 text-sm font-medium text-gold-400">{detail}</p>}
+    <Card className="stat-card relative min-h-[132px] overflow-hidden">
+      <span className="stat-card-mark" aria-hidden="true" />
+      <p className="relative text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted">{label}</p>
+      <p className="relative mt-3 text-2xl sm:text-[26px] font-extrabold text-snow leading-tight break-words">{value}</p>
+      {detail && <p className="relative mt-2 text-sm font-semibold text-gold-400">{detail}</p>}
     </Card>
   );
 }
@@ -51,10 +52,12 @@ function QuickAction({ href, icon, label }: { href: string; icon: 'fixtures' | '
   return (
     <Link
       href={href}
-      className="flex flex-col items-center justify-center gap-2 min-h-[96px] p-5 rounded-2xl border border-ink-line bg-ink-panel text-snow font-bold text-center hover:bg-ink-raised hover:border-gold-400/50 transition-colors"
+      className="quick-action group flex flex-col items-center justify-center gap-3 min-h-[112px] p-5 rounded-2xl border border-ink-line bg-ink-panel text-snow font-bold text-center hover:bg-ink-raised hover:border-gold-400/60 transition-all"
     >
-      <Icon name={icon} className="w-7 h-7 text-gold-400" />
-      {label}
+      <span className="quick-action-icon inline-flex items-center justify-center w-11 h-11 rounded-xl bg-gold-400/10 text-gold-400 group-hover:bg-gold-400 group-hover:text-ink transition-colors">
+        <Icon name={icon} className="w-6 h-6" />
+      </span>
+      <span>{label}</span>
     </Link>
   );
 }
@@ -91,29 +94,38 @@ export default async function DartsHomePage() {
       <DartsNav players={players} />
 
       {/* Hero */}
-      <header className="relative overflow-hidden border-b border-ink-line">
-        <div className="absolute inset-0 bg-cover bg-center opacity-[0.12]" style={{ backgroundImage: "url('/hero.jpg')" }} aria-hidden="true" />
-        <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/90 to-ink/40" aria-hidden="true" />
-        <div className="absolute -right-28 sm:right-0 lg:right-[6%] top-1/2 -translate-y-1/2 w-[300px] sm:w-[380px] lg:w-[400px] opacity-25 sm:opacity-30 lg:opacity-80" aria-hidden="true">
-          <Dartboard className="w-full h-auto drop-shadow-[0_0_50px_rgba(242,185,59,0.18)]" />
-        </div>
-        <div className="relative mx-auto max-w-[1280px] px-4 sm:px-6 py-10 sm:py-16 lg:py-20">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-400">
-            {currentWeek ? (isFinalsNight(currentWeek) ? 'Finals Night' : `Now playing · ${currentWeek.name}`) : 'Official league'}
-          </p>
-          <h1 className="mt-3 text-5xl sm:text-7xl text-snow leading-[0.95]">
-            MP Mess <span className="text-gold-400">Darts</span>
-          </h1>
-          <p className="hidden sm:block mt-4 max-w-md text-lg text-muted">
-            Standings, fixtures and results. Nine weeks of league darts, then Finals Night.
-          </p>
-          <div className="mt-7">
-            <ScoreButton players={players} />
+      <header className="darts-hero relative isolate overflow-hidden border-b border-ink-line">
+        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/darts-hero.svg')" }} aria-hidden="true" />
+        <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/90 to-ink/45" aria-hidden="true" />
+        <div className="absolute inset-0 darts-hero-grid" aria-hidden="true" />
+        <div className="relative mx-auto max-w-[1280px] px-4 sm:px-6 py-14 sm:py-20 lg:py-24">
+          <div className="max-w-2xl">
+            <p className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.22em] text-gold-400">
+              <span className="w-2 h-2 rounded-full bg-pitch-400 shadow-[0_0_14px_rgba(32,166,117,.8)]" />
+              {currentWeek ? (isFinalsNight(currentWeek) ? 'Finals Night' : `Now playing · ${currentWeek.name}`) : 'Official league'}
+            </p>
+            <h1 className="mt-5 text-5xl sm:text-7xl lg:text-[82px] text-snow leading-[0.92] tracking-[-0.055em]">
+              MP MESS <span className="block text-gold-400">DARTS</span>
+            </h1>
+            <p className="mt-5 max-w-lg text-base sm:text-xl leading-relaxed text-slate-300">
+              The home of competitive darts. Follow the standings, track every result and see who makes Finals Night.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <ScoreButton players={players} />
+              <Link href="#table" className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-white/20 bg-white/5 px-5 font-bold text-snow hover:bg-white/10">
+                View league table <span className="ml-3 text-gold-400" aria-hidden="true">↓</span>
+              </Link>
+            </div>
+          </div>
+          <div className="mt-10 flex flex-wrap gap-3 text-xs font-bold uppercase tracking-[0.12em] text-slate-300">
+            <span className="rounded-full border border-white/10 bg-black/20 px-4 py-2">League standings</span>
+            <span className="rounded-full border border-white/10 bg-black/20 px-4 py-2">Weekly fixtures</span>
+            <span className="rounded-full border border-white/10 bg-black/20 px-4 py-2">Championship & Shield</span>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1280px] px-4 sm:px-6 py-8 sm:py-10 space-y-10 sm:space-y-12">
+      <main className="darts-main relative mx-auto max-w-[1280px] px-4 sm:px-6 py-8 sm:py-12 space-y-10 sm:space-y-14">
         {failed && (
           <div role="alert" className="rounded-2xl border border-loss/50 bg-loss/10 px-5 py-4 text-sm text-snow">
             <strong className="text-loss">Couldn’t load the latest league data.</strong> Some information may be missing — please refresh in a moment.
@@ -144,6 +156,10 @@ export default async function DartsHomePage() {
         </section>
 
         <section id="table" aria-label="League table" className="scroll-mt-20">
+          <div className="section-kicker mb-4">
+            <span className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-gold-400">The standings</span>
+            <span className="hidden sm:block h-px flex-1 bg-gradient-to-r from-gold-400/35 to-transparent" />
+          </div>
           <LeagueTable standings={standings} form={form} />
         </section>
 
@@ -168,6 +184,22 @@ export default async function DartsHomePage() {
               <PublicFixtures weeks={weeks} fixtures={fixtures} players={players} />
             </div>
           </div>
+        </section>
+
+        {/* Finals night callout */}
+        <section className="finals-callout relative overflow-hidden rounded-2xl border border-gold-400/25 bg-ink-panel p-6 sm:p-8">
+          <div className="relative z-10 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-gold-400">The season finale</p>
+              <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold text-snow">One league. Two trophies. One Finals Night.</h2>
+              <p className="mt-2 text-sm sm:text-base text-muted">The top eight compete for the Championship, while positions 9–17 battle for the Shield.</p>
+            </div>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <Link href="/playoffs/championship" className="inline-flex min-h-[46px] items-center justify-center rounded-xl bg-gold-400 px-5 font-extrabold text-ink hover:bg-gold-500">Championship <span className="ml-2">→</span></Link>
+              <Link href="/playoffs/shield" className="inline-flex min-h-[46px] items-center justify-center rounded-xl border border-ink-line bg-ink-raised px-5 font-extrabold text-snow hover:border-pitch-400/60">Shield <span className="ml-2">→</span></Link>
+            </div>
+          </div>
+          <div className="finals-callout-watermark" aria-hidden="true">180</div>
         </section>
 
         {/* Player statistics */}

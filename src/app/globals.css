@@ -101,3 +101,85 @@ h1, h2, h3, h4, h5, h6 {
   background: #065f46;
   border-radius: 2px;
 }
+
+
+/* MP Mess Darts — visual refinement layer */
+.theme-darts {
+  background:
+    radial-gradient(ellipse at 50% -18%, rgba(242,185,59,.075), transparent 42%),
+    #11151B;
+}
+.theme-darts .darts-hero {
+  min-height: 430px;
+  background-color: #11151B;
+}
+.theme-darts .darts-hero-grid {
+  opacity: .35;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: linear-gradient(90deg, black, transparent 90%);
+}
+.theme-darts .darts-main {
+  isolation: isolate;
+}
+.theme-darts .darts-card {
+  box-shadow: 0 12px 30px rgba(0,0,0,.12);
+  transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+.theme-darts .darts-card:hover {
+  border-color: rgba(242,185,59,.28);
+  box-shadow: 0 16px 36px rgba(0,0,0,.2);
+}
+.theme-darts .stat-card-mark {
+  position: absolute;
+  right: -24px;
+  bottom: -42px;
+  width: 118px;
+  height: 118px;
+  border: 1px solid rgba(242,185,59,.16);
+  border-radius: 50%;
+  box-shadow: 0 0 0 14px rgba(242,185,59,.025), 0 0 0 29px rgba(242,185,59,.018);
+}
+.theme-darts .stat-card-mark::after {
+  content: "";
+  position: absolute;
+  inset: 26px;
+  border: 1px solid rgba(32,166,117,.22);
+  border-radius: 50%;
+}
+.theme-darts .quick-action {
+  box-shadow: 0 10px 24px rgba(0,0,0,.12);
+}
+.theme-darts .quick-action:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px rgba(0,0,0,.22);
+}
+.theme-darts .section-kicker {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.theme-darts .finals-callout {
+  background:
+    radial-gradient(circle at 90% 50%, rgba(242,185,59,.12), transparent 30%),
+    linear-gradient(115deg, #1C232D, #171E27);
+}
+.theme-darts .finals-callout-watermark {
+  position: absolute;
+  right: 3%;
+  top: 50%;
+  transform: translateY(-50%) rotate(-8deg);
+  color: rgba(242,185,59,.055);
+  font-size: clamp(100px, 18vw, 220px);
+  line-height: .8;
+  font-weight: 900;
+  letter-spacing: -.09em;
+  pointer-events: none;
+}
+@media (max-width: 640px) {
+  .theme-darts .darts-hero { min-height: 0; }
+  .theme-darts .darts-hero-grid { opacity: .18; }
+  .theme-darts .finals-callout-watermark { right: -4%; opacity: .7; }
+}

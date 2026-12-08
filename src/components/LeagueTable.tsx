@@ -6,9 +6,9 @@ interface LeagueTableProps {
   form?: Record<string, ('W' | 'L')[]>;
 }
 
-// Play-off qualification zones (see lib/playoffs.ts): seeds 1–8 Championship, 9–17 Shield.
+// Play-off qualification zones: seeds 1–8 Championship, 9–15 Shield.
 const CHAMPIONSHIP_CUTOFF = 8;
-const SHIELD_CUTOFF = 17;
+const SHIELD_CUTOFF = 15;
 
 const PODIUM = [
   'bg-gold-400 text-[#15191F]',
