@@ -13,10 +13,10 @@ export default function ScoreButton({ players }: ScoreButtonProps) {
 
   return (
     <>
-      <div className="flex justify-center">
+      <div className="flex justify-start">
         <button
           onClick={() => setOpen(true)}
-          className="group relative flex items-center gap-3 px-8 py-4 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xl rounded-2xl transition-all duration-200 shadow-lg shadow-emerald-900/40 hover:shadow-emerald-800/50 hover:scale-105 active:scale-100"
+          className="group relative flex items-center gap-3 px-7 py-3.5 bg-emerald-400 hover:bg-emerald-300 text-[#07100b] font-black text-lg rounded-xl transition-all duration-200 shadow-lg shadow-emerald-950/40 hover:shadow-emerald-800/50 hover:-translate-y-0.5 active:translate-y-0"
         >
           <span className="text-2xl group-hover:animate-bounce">🎯</span>
           <span className="tracking-wide">Score a Game</span>

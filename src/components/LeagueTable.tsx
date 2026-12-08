@@ -9,17 +9,17 @@ interface LeagueTableProps {
 
 export default function LeagueTable({ standings }: LeagueTableProps) {
   return (
-    <div className="w-full bg-charcoal-900 rounded-xl border border-emerald-800/40 shadow-xl overflow-hidden">
-      <div className="p-4 bg-gradient-to-r from-emerald-950 to-charcoal-900 border-b border-emerald-800/40">
-        <h2 className="text-xl font-bold text-white flex items-center gap-2">
-          <span className="w-2 h-5 bg-amber-500 rounded-sm inline-block"></span>
+    <div className="w-full bg-[#101713] rounded-2xl border border-emerald-900/60 shadow-2xl shadow-black/30 overflow-hidden">
+      <div className="p-5 bg-gradient-to-r from-[#13251b] to-[#101713] border-b border-emerald-900/60">
+        <h2 className="text-xl font-bold text-white flex items-center gap-3">
+          <span className="w-1.5 h-6 bg-emerald-400 rounded-full inline-block"></span>
           League Standings
         </h2>
       </div>
       <div className="overflow-x-auto no-scrollbar">
-        <table className="w-full min-w-[700px] text-left border-collapse text-sm">
+        <table className="w-full min-w-[650px] text-left border-collapse text-sm">
           <thead>
-            <tr className="bg-charcoal-950 text-emerald-400 font-semibold border-b border-emerald-900/50 sticky top-0">
+            <tr className="bg-[#0a100d] text-emerald-300 font-bold uppercase tracking-wider text-[11px] border-b border-emerald-900/60 sticky top-0">
               <th className="py-3 px-4 text-center w-12">Pos</th>
               <th className="py-3 px-4">Player</th>
               <th className="py-3 px-3 text-center">P</th>
@@ -31,7 +31,7 @@ export default function LeagueTable({ standings }: LeagueTableProps) {
               <th className="py-3 px-4 text-center text-amber-400 font-bold bg-emerald-950/20">Pts</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-emerald-950/40 text-gray-200">
+          <tbody className="divide-y divide-emerald-950/60 text-slate-200">
             {standings.length === 0 ? (
               <tr>
                 <td colSpan={9} className="py-8 text-center text-gray-500">
@@ -44,19 +44,19 @@ export default function LeagueTable({ standings }: LeagueTableProps) {
                 return (
                   <tr
                     key={row.playerId}
-                    className={`hover:bg-emerald-950/20 transition-colors ${
-                      index % 2 === 0 ? 'bg-charcoal-900/40' : 'bg-charcoal-950/20'
+                    className={`hover:bg-emerald-900/20 transition-colors ${
+                      index % 2 === 0 ? 'bg-[#111a15]' : 'bg-[#0d1410]'
                     }`}
                   >
                     <td className="py-3.5 px-4 text-center font-bold">
                       <span
                         className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs ${
                           index === 0
-                            ? 'bg-amber-500 text-charcoal-950 shadow-md shadow-amber-500/20'
+                            ? 'bg-amber-400 text-[#101713] shadow-md shadow-amber-500/20'
                             : index === 1
-                            ? 'bg-slate-300 text-charcoal-950'
+                            ? 'bg-slate-200 text-[#101713]'
                             : index === 2
-                            ? 'bg-amber-700 text-white'
+                            ? 'bg-amber-800 text-white'
                             : 'text-gray-400'
                         }`}
                       >
@@ -82,7 +82,7 @@ export default function LeagueTable({ standings }: LeagueTableProps) {
                     >
                       {row.legDifference > 0 ? `+${row.legDifference}` : row.legDifference}
                     </td>
-                    <td className="py-3.5 px-4 text-center font-mono font-bold text-base text-amber-400 bg-emerald-950/10">
+                    <td className="py-3.5 px-4 text-center font-mono font-bold text-base text-amber-300 bg-emerald-950/20">
                       {row.points}
                     </td>
                   </tr>

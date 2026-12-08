@@ -52,3 +52,27 @@ h1, h2, h3, h4, h5, h6 {
   background: #065f46;
   border-radius: 2px;
 }
+
+/* Darts public experience refinements */
+::selection {
+  background: rgba(52, 211, 153, .28);
+  color: #fff;
+}
+
+button, a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid #6ee7b7;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
