@@ -10,7 +10,7 @@ export default function DartsError({ reset }: { error: Error; reset: () => void 
         <h1 className="text-2xl text-snow">Something went wrong</h1>
         <p className="text-muted">We couldn’t load the league right now. Please try again.</p>
         <div className="flex flex-wrap justify-center gap-3">
-          <button onClick={reset} className="min-h-[44px] px-5 rounded-[11px] bg-gold-400 hover:bg-gold-500 text-[#15191F] font-bold">
+          <button onClick={reset} className="min-h-[44px] px-5 rounded-[11px] bg-orange-400 hover:bg-orange-500 text-[#15191F] font-bold">
             Try again
           </button>
           <Link href="/" className="inline-flex items-center min-h-[44px] px-5 rounded-[11px] border border-ink-line text-snow font-bold hover:bg-ink-raised">

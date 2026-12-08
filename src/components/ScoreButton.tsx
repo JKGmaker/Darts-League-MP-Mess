@@ -12,9 +12,9 @@ interface ScoreButtonProps {
 }
 
 const STYLES = {
-  hero: 'w-full sm:w-auto min-h-[56px] px-8 gap-3 rounded-[11px] bg-gold-400 hover:bg-gold-500 text-[#15191F] text-lg font-extrabold shadow-lg shadow-black/30',
-  nav: 'min-h-[44px] px-4 gap-2 rounded-[11px] bg-gold-400 hover:bg-gold-500 text-[#15191F] text-sm font-extrabold',
-  tile: 'w-full min-h-[96px] flex-col gap-2 rounded-2xl bg-gold-400 hover:bg-gold-500 text-[#15191F] font-extrabold p-5',
+  hero: 'w-full sm:w-auto min-h-[56px] px-8 gap-3 rounded-[11px] bg-orange-400 hover:bg-orange-500 text-[#15191F] text-lg font-extrabold shadow-lg shadow-black/30',
+  nav: 'min-h-[44px] px-4 gap-2 rounded-[11px] bg-orange-400 hover:bg-orange-500 text-[#15191F] text-sm font-extrabold',
+  tile: 'w-full min-h-[96px] flex-col gap-2 rounded-2xl bg-orange-400 hover:bg-orange-500 text-[#15191F] font-extrabold p-5',
 };
 
 export default function ScoreButton({ players, variant = 'hero' }: ScoreButtonProps) {

@@ -16,8 +16,8 @@ const config: Config = {
         },
         // MP Mess Darts design tokens (developer-spec.md §2)
         ink: { DEFAULT: '#11151B', panel: '#1C232D', raised: '#252E3A', line: '#303A46' },
-        gold: { 400: '#F2B93B', 500: '#D99A1E' },
-        pitch: { 400: '#20A675', 600: '#13845B' },
+        orange: { 400: '#F58A2C', 500: '#E0701A' },
+        pitch: { 400: '#2DBE6C', 600: '#169B62' },
         snow: '#F5F7FA',
         muted: '#A7B0BC',
         loss: '#D85B5B',

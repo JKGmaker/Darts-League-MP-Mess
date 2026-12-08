@@ -6,12 +6,12 @@ interface LeagueTableProps {
   form?: Record<string, ('W' | 'L')[]>;
 }
 
-// Play-off qualification zones: seeds 1–8 Championship, 9–15 Shield.
+// Play-off qualification zones (see lib/playoffs.ts): seeds 1–8 Championship, 9–17 Shield.
 const CHAMPIONSHIP_CUTOFF = 8;
-const SHIELD_CUTOFF = 15;
+const SHIELD_CUTOFF = 17;
 
 const PODIUM = [
-  'bg-gold-400 text-[#15191F]',
+  'bg-orange-400 text-[#15191F]',
   'bg-[#C9D1DB] text-[#15191F]',
   'bg-[#C7834A] text-[#15191F]',
 ];
@@ -34,7 +34,7 @@ function ZoneRow({ zone }: { zone: 'championship' | 'shield' }) {
   return (
     <tr>
       <td colSpan={9} className="px-4 py-2 bg-ink text-xs font-bold uppercase tracking-[0.06em] text-muted">
-        <span className={`inline-block w-2.5 h-2.5 rounded-sm mr-2 align-middle ${c ? 'bg-gold-400' : 'bg-pitch-600'}`} aria-hidden="true" />
+        <span className={`inline-block w-2.5 h-2.5 rounded-sm mr-2 align-middle ${c ? 'bg-orange-400' : 'bg-pitch-600'}`} aria-hidden="true" />
         {c ? 'Championship places · 1–8' : `Shield places · 9–${SHIELD_CUTOFF}`}
       </td>
     </tr>
@@ -56,7 +56,7 @@ export default function LeagueTable({ standings, form = {} }: LeagueTableProps) 
         </div>
         {showZones && (
           <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-muted" aria-label="Legend">
-            <li className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-gold-400" aria-hidden="true" /> Championship (1–8)</li>
+            <li className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-orange-400" aria-hidden="true" /> Championship (1–8)</li>
             <li className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-pitch-600" aria-hidden="true" /> Shield (9–{SHIELD_CUTOFF})</li>
           </ul>
         )}
@@ -76,7 +76,7 @@ export default function LeagueTable({ standings, form = {} }: LeagueTableProps) 
               <th scope="col" className={TH}><abbr title="Legs for" className="no-underline">LF</abbr></th>
               <th scope="col" className={TH}><abbr title="Legs against" className="no-underline">LA</abbr></th>
               <th scope="col" className={TH}><abbr title="Leg difference" className="no-underline">+/-</abbr></th>
-              <th scope="col" className={`${TH} pr-5 text-gold-400 sticky right-0 z-10 bg-ink-raised`}><abbr title="Points" className="no-underline">Pts</abbr></th>
+              <th scope="col" className={`${TH} pr-5 text-orange-400 sticky right-0 z-10 bg-ink-raised`}><abbr title="Points" className="no-underline">Pts</abbr></th>
             </tr>
           </thead>
           <tbody>
@@ -98,7 +98,7 @@ export default function LeagueTable({ standings, form = {} }: LeagueTableProps) 
                       <td className={`${TD} sticky left-0 z-10 w-14 ${cellBg} relative`}>
                         {showZones && zone && (
                           <span
-                            className={`absolute left-0 top-2 bottom-2 rounded-r ${first ? 'w-1.5' : 'w-1'} ${zone === 'championship' ? 'bg-gold-400' : 'bg-pitch-600'}`}
+                            className={`absolute left-0 top-2 bottom-2 rounded-r ${first ? 'w-1.5' : 'w-1'} ${zone === 'championship' ? 'bg-orange-400' : 'bg-pitch-600'}`}
                             aria-hidden="true"
                           />
                         )}
@@ -123,7 +123,7 @@ export default function LeagueTable({ standings, form = {} }: LeagueTableProps) 
                       <td className={`${TD} font-semibold ${row.legDifference > 0 ? 'text-pitch-400' : row.legDifference < 0 ? 'text-loss' : 'text-muted'}`}>
                         {row.legDifference > 0 ? `+${row.legDifference}` : row.legDifference}
                       </td>
-                      <td className={`${TD} pr-5 text-lg font-extrabold text-gold-400 sticky right-0 z-10 ${cellBg}`}>{row.points}</td>
+                      <td className={`${TD} pr-5 text-lg font-extrabold text-orange-400 sticky right-0 z-10 ${cellBg}`}>{row.points}</td>
                     </tr>
                   </React.Fragment>
                 );

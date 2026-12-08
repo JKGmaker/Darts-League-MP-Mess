@@ -17,7 +17,7 @@ export function StatusChip({ kind }: { kind: 'win' | 'loss' | 'upcoming' | 'resu
   const styles = {
     win: 'bg-pitch-400/15 text-pitch-400 ring-pitch-400/40',
     loss: 'bg-loss/15 text-loss ring-loss/40',
-    upcoming: 'bg-gold-400/10 text-gold-400 ring-gold-400/40',
+    upcoming: 'bg-orange-400/10 text-orange-400 ring-orange-400/40',
     result: 'bg-ink-raised text-muted ring-ink-line',
     walkover: 'bg-ink-raised text-muted ring-ink-line',
   };
@@ -46,7 +46,7 @@ export function MatchRow({ fixture: f, p1, p2, weekName }: { fixture: Fixture; p
   );
 
   return (
-    <div className={`rounded-2xl border bg-ink-panel px-5 py-4 ${f.completed ? 'border-ink-line' : 'border-dashed border-gold-400/30'}`}>
+    <div className={`rounded-2xl border bg-ink-panel px-5 py-4 ${f.completed ? 'border-ink-line' : 'border-dashed border-orange-400/30'}`}>
       <div className="flex items-center justify-between gap-2 mb-2">
         <span className="text-xs font-semibold text-muted">
           {weekName}
@@ -107,7 +107,7 @@ export default function PublicFixtures({ weeks, fixtures, players }: PublicFixtu
               onClick={() => setActiveWeekId(w.id)}
               aria-pressed={active}
               className={`min-h-[44px] px-4 rounded-[11px] text-sm font-semibold whitespace-nowrap border transition-colors ${
-                active ? 'bg-gold-400 border-gold-400 text-[#15191F]' : 'bg-ink-panel border-ink-line text-muted hover:text-snow hover:bg-ink-raised'
+                active ? 'bg-orange-400 border-orange-400 text-[#15191F]' : 'bg-ink-panel border-ink-line text-muted hover:text-snow hover:bg-ink-raised'
               }`}
             >
               {w.name}
@@ -118,13 +118,13 @@ export default function PublicFixtures({ weeks, fixtures, players }: PublicFixtu
       </div>
 
       {activeWeek && isFinalsNight(activeWeek) && activeFixtures.length === 0 ? (
-        <div className="rounded-2xl border border-gold-400/40 bg-ink-panel p-5 sm:p-6 space-y-4">
+        <div className="rounded-2xl border border-orange-400/40 bg-ink-panel p-5 sm:p-6 space-y-4">
           <div>
-            <h3 className="text-lg text-gold-400">Finals Night</h3>
+            <h3 className="text-lg text-orange-400">Finals Night</h3>
             <p className="text-sm text-muted mt-1">The Championship and Shield play-offs are decided on the night.</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Link href="/playoffs/championship" className="min-h-[52px] flex items-center gap-3 px-4 rounded-[11px] bg-gold-400 hover:bg-gold-500 text-[#15191F] font-bold">
+            <Link href="/playoffs/championship" className="min-h-[52px] flex items-center gap-3 px-4 rounded-[11px] bg-orange-400 hover:bg-orange-500 text-[#15191F] font-bold">
               <Icon name="championship" /> Championship bracket <span className="ml-auto" aria-hidden="true">→</span>
             </Link>
             <Link href="/playoffs/shield" className="min-h-[52px] flex items-center gap-3 px-4 rounded-[11px] border border-ink-line bg-ink-raised hover:bg-ink-line text-snow font-bold">
@@ -143,7 +143,7 @@ export default function PublicFixtures({ weeks, fixtures, players }: PublicFixtu
           </div>
           {byes.length > 0 && (
             <p className="rounded-2xl border border-ink-line bg-ink-panel px-5 py-3 text-sm text-muted">
-              <span className="font-bold uppercase tracking-[0.06em] text-xs text-gold-400 mr-2">Bye this week</span>
+              <span className="font-bold uppercase tracking-[0.06em] text-xs text-orange-400 mr-2">Bye this week</span>
               {byes.map((p) => p.name).join(', ')}
             </p>
           )}

@@ -13,7 +13,7 @@ function SlotRow({ slot, isWinner, isLoser, score, showScore, isFinal }: { slot:
   return (
     <div
       className={`flex items-center justify-between gap-2 pl-3 pr-1.5 min-h-[46px] ${
-        isWinner ? 'bg-gold-400/10' : 'bg-ink'
+        isWinner ? 'bg-orange-400/10' : 'bg-ink'
       } ${isLoser ? 'opacity-50' : ''}`}
     >
       <div className="flex items-center gap-2 min-w-0">
@@ -22,7 +22,7 @@ function SlotRow({ slot, isWinner, isLoser, score, showScore, isFinal }: { slot:
             {slot.seed}
           </span>
         )}
-        <span className={`truncate text-sm font-semibold ${isWinner ? 'text-gold-400' : known ? 'text-snow' : 'text-muted italic'}`}>
+        <span className={`truncate text-sm font-semibold ${isWinner ? 'text-orange-400' : known ? 'text-snow' : 'text-muted italic'}`}>
           {slot.label}
         </span>
         {isWinner && (
@@ -32,7 +32,7 @@ function SlotRow({ slot, isWinner, isLoser, score, showScore, isFinal }: { slot:
         )}
       </div>
       {showScore && (
-        <span className={`shrink-0 w-8 h-8 rounded flex items-center justify-center font-extrabold tabular-nums ${isWinner ? 'bg-gold-400 text-[#15191F]' : 'bg-ink-raised text-muted'}`}>
+        <span className={`shrink-0 w-8 h-8 rounded flex items-center justify-center font-extrabold tabular-nums ${isWinner ? 'bg-orange-400 text-[#15191F]' : 'bg-ink-raised text-muted'}`}>
           {score}
         </span>
       )}
@@ -46,11 +46,11 @@ function MatchCard({ match, isFinal }: { match: ResolvedMatch; isFinal: boolean 
   const w2 = !!winner && slot2.player?.id === winner.id;
 
   return (
-    <div className={`w-full lg:w-64 rounded-2xl overflow-hidden border ${isFinal ? 'border-gold-400/60 shadow-lg shadow-black/30' : completed ? 'border-ink-line' : 'border-ink-line'}`}>
-      <div className={`flex items-center justify-between px-3 py-2 ${isFinal ? 'bg-gold-400/15' : 'bg-ink-panel'}`}>
-        <span className={`text-[11px] font-bold uppercase tracking-[0.06em] ${isFinal ? 'text-gold-400' : 'text-muted'}`}>{match.def.label}</span>
+    <div className={`w-full lg:w-64 rounded-2xl overflow-hidden border ${isFinal ? 'border-orange-400/60 shadow-lg shadow-black/30' : completed ? 'border-ink-line' : 'border-ink-line'}`}>
+      <div className={`flex items-center justify-between px-3 py-2 ${isFinal ? 'bg-orange-400/15' : 'bg-ink-panel'}`}>
+        <span className={`text-[11px] font-bold uppercase tracking-[0.06em] ${isFinal ? 'text-orange-400' : 'text-muted'}`}>{match.def.label}</span>
         <span className="text-[11px] font-semibold text-muted">
-          Bo{bestOf} · {completed ? <span className="text-muted">Final score</span> : <span className="text-gold-400">Upcoming</span>}
+          Bo{bestOf} · {completed ? <span className="text-muted">Final score</span> : <span className="text-orange-400">Upcoming</span>}
         </span>
       </div>
       <div className="divide-y divide-ink-line">
@@ -69,7 +69,7 @@ export default function BracketView({ matches, locked }: BracketViewProps) {
   return (
     <div className="space-y-4">
       {!locked && (
-        <div className="rounded-2xl border border-gold-400/40 bg-gold-400/5 px-4 py-3 text-sm text-gold-400">
+        <div className="rounded-2xl border border-orange-400/40 bg-orange-400/5 px-4 py-3 text-sm text-orange-400">
           <span className="font-bold">Provisional.</span> Seeds update live with the league table and are locked in
           once Week 9 is complete, ready for Finals Night.
         </div>
@@ -83,7 +83,7 @@ export default function BracketView({ matches, locked }: BracketViewProps) {
           const isFinal = r === lastRound;
           return (
             <div key={r} className="flex flex-col gap-3 lg:min-w-[16rem]">
-              <div className={`text-sm font-bold uppercase tracking-[0.06em] px-1 pb-1.5 border-b ${isFinal ? 'text-gold-400 border-gold-400/40' : 'text-muted border-ink-line'}`}>
+              <div className={`text-sm font-bold uppercase tracking-[0.06em] px-1 pb-1.5 border-b ${isFinal ? 'text-orange-400 border-orange-400/40' : 'text-muted border-ink-line'}`}>
                 {roundLabel}
               </div>
               <div className="grid sm:grid-cols-2 lg:flex lg:flex-col gap-3 lg:justify-around lg:flex-1">

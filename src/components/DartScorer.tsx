@@ -192,17 +192,17 @@ export default function DartScorer({ players, onClose }: DartScorerProps) {
           {/* VS divider */}
           <div className="flex items-center gap-3">
             <div className="flex-1 h-px bg-emerald-900/30" />
-            <span className="text-amber-400 font-black text-sm tracking-widest">VS</span>
+            <span className="text-orange-400 font-black text-sm tracking-widest">VS</span>
             <div className="flex-1 h-px bg-emerald-900/30" />
           </div>
 
           {/* Player 2 */}
           <div className="space-y-2">
-            <label className="text-xs font-bold text-amber-400 uppercase tracking-widest">Player 2</label>
+            <label className="text-xs font-bold text-orange-400 uppercase tracking-widest">Player 2</label>
             <select
               value={p2Id}
               onChange={e => setP2Id(e.target.value)}
-              className="w-full bg-charcoal-900 border border-amber-900/40 text-white rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-amber-600 appearance-none"
+              className="w-full bg-charcoal-900 border border-orange-900/40 text-white rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-orange-600 appearance-none"
             >
               <option value="">— Select player —</option>
               {players.map(p => (
@@ -245,7 +245,7 @@ export default function DartScorer({ players, onClose }: DartScorerProps) {
                   onClick={() => setTotalLegs(n)}
                   className={`py-2.5 rounded-lg font-bold text-sm transition-all ${
                     totalLegs === n
-                      ? 'bg-amber-500 text-charcoal-950 shadow-md shadow-amber-900/30'
+                      ? 'bg-orange-500 text-charcoal-950 shadow-md shadow-orange-900/30'
                       : 'bg-charcoal-900 border border-charcoal-700 text-gray-400 hover:text-white'
                   }`}
                 >
@@ -298,7 +298,7 @@ export default function DartScorer({ players, onClose }: DartScorerProps) {
             </button>
             <button
               onClick={() => handleBullWinner(1)}
-              className="w-full py-4 bg-amber-700 hover:bg-amber-600 text-white font-black text-xl rounded-xl transition-all border border-amber-600/40"
+              className="w-full py-4 bg-orange-700 hover:bg-orange-600 text-white font-black text-xl rounded-xl transition-all border border-orange-600/40"
             >
               {p2.name}
             </button>
@@ -325,7 +325,7 @@ export default function DartScorer({ players, onClose }: DartScorerProps) {
           <div>
             <div className="text-5xl mb-4">🏆</div>
             <p className="text-gray-400 text-sm uppercase tracking-widest mb-1">Leg {currentLegNum} Winner</p>
-            <h2 className="text-4xl font-black text-amber-400">{winner.name}</h2>
+            <h2 className="text-4xl font-black text-orange-400">{winner.name}</h2>
           </div>
 
           {/* Leg score so far */}
@@ -339,7 +339,7 @@ export default function DartScorer({ players, onClose }: DartScorerProps) {
                 <p className="text-gray-600 text-xs uppercase tracking-widest">Legs</p>
               </div>
               <div className="text-center flex-1">
-                <p className="text-xs text-amber-400 font-bold uppercase tracking-wide truncate">{player2!.name}</p>
+                <p className="text-xs text-orange-400 font-bold uppercase tracking-wide truncate">{player2!.name}</p>
                 <p className="text-4xl font-black text-white mt-1">{p2LegsWon}</p>
               </div>
             </div>
@@ -374,7 +374,7 @@ export default function DartScorer({ players, onClose }: DartScorerProps) {
           <div>
             <div className="text-6xl mb-4">{matchWinner ? '🏆' : '🤝'}</div>
             <p className="text-gray-400 text-sm uppercase tracking-widest mb-1">{matchWinner ? 'Match Winner' : "It's a Draw!"}</p>
-            {matchWinner && <h2 className="text-4xl font-black text-amber-400">{matchWinner.name}</h2>}
+            {matchWinner && <h2 className="text-4xl font-black text-orange-400">{matchWinner.name}</h2>}
             <p className="text-white text-2xl font-black mt-3">
               {p1LegsWon} – {p2LegsWon}
             </p>
@@ -389,7 +389,7 @@ export default function DartScorer({ players, onClose }: DartScorerProps) {
               return (
                 <div key={i} className="flex items-center justify-between text-sm">
                   <span className="text-gray-500 w-12">Leg {leg.legNumber}</span>
-                  <span className={`font-bold ${isP1 ? 'text-emerald-400' : 'text-amber-400'}`}>
+                  <span className={`font-bold ${isP1 ? 'text-emerald-400' : 'text-orange-400'}`}>
                     {legWinner.name}
                   </span>
                 </div>
@@ -422,8 +422,8 @@ export default function DartScorer({ players, onClose }: DartScorerProps) {
   const p1 = player1!;
   const p2 = player2!;
   const activeName = currentTurnIdx === 0 ? p1.name : p2.name;
-  const activeColor = currentTurnIdx === 0 ? 'text-emerald-400' : 'text-amber-400';
-  const activeBg = currentTurnIdx === 0 ? 'bg-emerald-950/30' : 'bg-amber-950/20';
+  const activeColor = currentTurnIdx === 0 ? 'text-emerald-400' : 'text-orange-400';
+  const activeBg = currentTurnIdx === 0 ? 'bg-emerald-950/30' : 'bg-orange-950/20';
 
   return (
     <div className="fixed inset-0 z-50 bg-charcoal-950 flex flex-col">
@@ -447,11 +447,11 @@ export default function DartScorer({ players, onClose }: DartScorerProps) {
               const leg = legResults[i];
               let color = 'bg-charcoal-800 border border-charcoal-700';
               if (leg?.winnerId === p1Id) color = 'bg-emerald-600';
-              else if (leg?.winnerId === p2Id) color = 'bg-amber-500';
+              else if (leg?.winnerId === p2Id) color = 'bg-orange-500';
               return <div key={i} className={`w-3 h-3 rounded-full ${color}`} />;
             })}
           </div>
-          <span className="text-amber-400 font-black text-lg">{p2LegsWon}</span>
+          <span className="text-orange-400 font-black text-lg">{p2LegsWon}</span>
         </div>
       </div>
 
@@ -467,10 +467,10 @@ export default function DartScorer({ players, onClose }: DartScorerProps) {
         </div>
 
         {/* P2 */}
-        <div className={`p-4 text-center transition-all duration-300 ${currentTurnIdx === 1 ? 'bg-amber-950/20' : 'bg-charcoal-950 opacity-60'}`}>
-          <p className="text-xs font-bold text-amber-400 uppercase tracking-widest truncate mb-1">{p2.name}</p>
+        <div className={`p-4 text-center transition-all duration-300 ${currentTurnIdx === 1 ? 'bg-orange-950/20' : 'bg-charcoal-950 opacity-60'}`}>
+          <p className="text-xs font-bold text-orange-400 uppercase tracking-widest truncate mb-1">{p2.name}</p>
           {currentTurnIdx === 1 && (
-            <div className="w-2 h-2 bg-amber-400 rounded-full mx-auto mb-2 animate-pulse" />
+            <div className="w-2 h-2 bg-orange-400 rounded-full mx-auto mb-2 animate-pulse" />
           )}
           <p className="text-5xl font-black text-white tabular-nums">{scores[1]}</p>
         </div>

@@ -22,12 +22,12 @@ export default function LandingPage() {
         <div className="grid gap-5 sm:grid-cols-3">
           <Link
             href="/darts"
-            className="group relative flex flex-col items-center justify-center gap-3 px-6 py-12 rounded-3xl bg-ink-panel hover:bg-ink-raised border border-gold-400/50 text-snow shadow-xl shadow-black/40 transition-all duration-200 hover:scale-[1.02] active:scale-100"
+            className="group relative flex flex-col items-center justify-center gap-3 px-6 py-12 rounded-3xl bg-ink-panel hover:bg-ink-raised border border-orange-400/50 text-snow shadow-xl shadow-black/40 transition-all duration-200 hover:scale-[1.02] active:scale-100"
           >
             <span className="text-6xl group-hover:scale-110 transition-transform">🎯</span>
             <div className="text-center">
               <p className="text-2xl font-black tracking-wide leading-none">MP Mess Darts</p>
-              <p className="text-xs font-semibold text-gold-400 mt-2">League table · Fixtures · Play-offs</p>
+              <p className="text-xs font-semibold text-orange-400 mt-2">League table · Fixtures · Play-offs</p>
             </div>
           </Link>
 

@@ -41,19 +41,12 @@ export default function Icon({ name, className = 'w-5 h-5' }: { name: IconName; 
   );
 }
 
-/** MP Mess Darts logo lockup using the supplied championship dartboard artwork. */
+/** Wordmark: MP (green) MESS (white) DARTS (orange). */
 export function Logo() {
   return (
-    <span className="inline-flex items-center gap-2.5">
-      <img
-        src="/mp-mess-darts-mark.jpg"
-        alt="MP Mess Darts dartboard logo"
-        className="h-10 w-[58px] shrink-0 rounded-md object-cover object-center"
-      />
-      <span className="leading-none">
-        <span className="block text-[15px] font-extrabold tracking-tight text-snow">MP MESS</span>
-        <span className="block text-[11px] font-bold tracking-[0.28em] text-gold-400">DARTS</span>
-      </span>
+    <span className="block leading-none">
+      <span className="block text-lg font-extrabold tracking-tight text-snow"><span className="text-pitch-400">MP</span> MESS</span>
+      <span className="block text-xs font-bold tracking-[0.3em] text-orange-400">DARTS</span>
     </span>
   );
 }
