@@ -37,10 +37,10 @@ h1, h2, h3, h4, h5, h6 {
   --color-bg: #11151B;
   --color-panel: #1C232D;
   --color-panel-raised: #252E3A;
-  --color-orange: #F58A2C;
-  --color-orange-hover: #E0701A;
-  --color-green: #169B62;
-  --color-green-bright: #2DBE6C;
+  --color-gold: #F2B93B;
+  --color-gold-hover: #D99A1E;
+  --color-green: #13845B;
+  --color-green-bright: #20A675;
   --color-text: #F5F7FA;
   --color-muted: #A7B0BC;
   --color-loss: #D85B5B;
@@ -56,7 +56,7 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: -0.01em;
 }
 .theme-darts :focus-visible {
-  outline: 2px solid var(--color-orange);
+  outline: 2px solid var(--color-gold);
   outline-offset: 2px;
 }
 .theme-darts a, .theme-darts button {
@@ -66,7 +66,7 @@ h1, h2, h3, h4, h5, h6 {
 /* Subtle dartboard texture: 20 alternating segments + scoring rings, faded at the edges */
 .dartboard-bg {
   background:
-    radial-gradient(circle at 50% 50%, transparent 0 9%, rgba(245, 138, 44, 0.10) 9% 10.5%, transparent 10.5% 54%, rgba(22, 155, 98, 0.14) 54% 56%, transparent 56% 85%, rgba(245, 138, 44, 0.10) 85% 87%, transparent 87%),
+    radial-gradient(circle at 50% 50%, transparent 0 9%, rgba(242, 185, 59, 0.10) 9% 10.5%, transparent 10.5% 54%, rgba(19, 132, 91, 0.14) 54% 56%, transparent 56% 85%, rgba(242, 185, 59, 0.10) 85% 87%, transparent 87%),
     repeating-conic-gradient(from -9deg, rgba(255, 255, 255, 0.035) 0 18deg, transparent 18deg 36deg);
   -webkit-mask-image: radial-gradient(circle, #000 35%, transparent 72%);
   mask-image: radial-gradient(circle, #000 35%, transparent 72%);
