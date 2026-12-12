@@ -31,6 +31,7 @@ export default function AdminDashboard({ initialPlayers, initialWeeks, initialFi
   const [scoreP2, setScoreP2] = useState('');
   const [bestOf, setBestOf] = useState('5');
   const [isWalkover, setIsWalkover] = useState(false);
+  const [bulkBestOf, setBulkBestOf] = useState('3');
 
   const [editingPlayersId, setEditingPlayersId] = useState<string | null>(null);
   const [editP1Id, setEditP1Id] = useState('');
@@ -254,6 +255,16 @@ export default function AdminDashboard({ initialPlayers, initialWeeks, initialFi
       setBestOf('5');
       setIsWalkover(false);
     }
+  };
+
+  const applyBestOfToAll = async () => {
+    const bo = parseInt(bulkBestOf, 10);
+    if (isNaN(bo) || bo < 1 || bo % 2 === 0) { alert('Enter an odd number of legs (e.g. 3 or 5).'); return; }
+    if (!confirm(`Set every weekly league fixture to best of ${bo} legs? Scores are not changed.`)) return;
+    const { error } = await supabase.from('fixtures').update({ best_of: bo }).neq('best_of', bo);
+    if (error) { alert(error.message); return; }
+    setFixtures((prev) => prev.map((f) => ({ ...f, best_of: bo })));
+    alert(`All weekly fixtures are now best of ${bo}.`);
   };
 
   const deleteFixture = async (fixtureId: string) => {
@@ -485,6 +496,16 @@ export default function AdminDashboard({ initialPlayers, initialWeeks, initialFi
       {/* Fixtures Management */}
       <div className="bg-charcoal-900 border border-emerald-950 p-5 rounded-xl space-y-4">
         <h2 className="text-lg font-bold text-white border-b border-charcoal-800 pb-2">Fixtures Management</h2>
+        {fixtures.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <label htmlFor="bulk-best-of" className="text-gray-400">Weekly fixtures format: best of</label>
+            <input id="bulk-best-of" type="number" min="1" step="2" value={bulkBestOf} onChange={(e) => setBulkBestOf(e.target.value)}
+              className="w-16 bg-charcoal-950 border border-emerald-900/60 rounded-lg px-2 py-1.5 text-white text-center focus:outline-none focus:border-emerald-500" />
+            <span className="text-gray-400">legs</span>
+            <button type="button" onClick={applyBestOfToAll}
+              className="bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs px-3 py-2 rounded-lg transition-colors">Apply to all</button>
+          </div>
+        )}
         {fixtures.length === 0 ? (
           <p className="text-gray-500 text-sm">No fixtures created yet.</p>
         ) : (
